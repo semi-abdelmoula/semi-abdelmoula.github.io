@@ -1,30 +1,753 @@
 <!DOCTYPE html>
 <!--
-  church/index.html : page de l'église (site « Vanishing Point »)
+  ============================================================
+  church/index.html : page de l'église de Plouër-sur-Rance (site « Vanishing Point »)
   Adresse : https://semi-abdelmoula.github.io/church/
-  PAGE PROVISOIRE (déc. 2026) : elle évite une erreur 404 quand on clique sur
-  « See the model » depuis l'accueil. Elle sera remplacée par la maquette three.js
-  de l'église de Plouër-sur-Rance, adaptée de la page Exemples de semi-abdelmoula.com.
+  Version anglaise de la page Exemples de semi-abdelmoula.com (13/12/2026, avec Claude).
+
+  CONTENU DU DOSSIER church/
+  - index.html : cette page (textes en anglais + maquette three.js).
+  - eglise-donnees.json : les coordonnées de l'église, COPIE de celles de Hostinger
+    (version du 29/11/2026). Le site GitHub ne dépend donc plus de Hostinger.
+    Si la maquette change, remplacer ce fichier par la nouvelle version (même nom).
+
+  DIFFÉRENCES AVEC LE WIDGET DU SITE FRANÇAIS
+  - Tous les textes visibles sont traduits en anglais américain.
+  - Heures à l'américaine (5:00 PM), nombres décimaux avec un point (12.5 m).
+  - Filigrane du bouton « Download image » : semi-abdelmoula.github.io.
+  - Le reste du code est identique (voir le long commentaire en français plus bas).
+  ============================================================
 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A 3D model of the Church of Saint-Pierre-et-Saint-Paul in Plouër-sur-Rance, Brittany: walk around it, change the viewpoint and follow the real path of the sun.">
 <title>A Church in Brittany | Vanishing Point</title>
 <style>
-  body{margin:0;background:#f6efe2;color:#2b2a33;font-family:Georgia,"Times New Roman",serif;
-       font-size:20px;line-height:1.7;text-align:center}
-  header{background:#bcd9e8;padding:2.5rem 1rem}
-  h1{margin:0;font-size:clamp(1.8rem,5vw,3rem)}
-  main{max-width:760px;margin:0 auto;padding:2.5rem 1.5rem}
-  a{color:#3e5c76}
+  body{margin:0;background:#f6efe2;color:#2b2a33;font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.7}
+  header{background:#bcd9e8;padding:2.2rem 1rem;text-align:center}
+  header h1{margin:0;font-size:clamp(1.8rem,5vw,3rem)}
+  header p{margin:.3em 0 0;font-size:.9em}
+  header a{color:#3e5c76}
+  main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem}
+  main > p, main > h2{max-width:760px;margin-left:auto;margin-right:auto}
+  main h2{margin-top:2.2rem;font-size:1.5em}
+  .bande{height:10px;background:linear-gradient(90deg,#c8553d 0 20%,#e3a857 20% 40%,#8a9a5b 40% 60%,#3e5c76 60% 80%,#a23e48 80% 100%)}
+  footer{max-width:760px;margin:0 auto;padding:1.5rem;font-size:.85rem;color:#6b6470;text-align:center}
+  footer a{color:#3e5c76}
 </style>
 </head>
 <body>
-<header><h1>A Church in Brittany</h1></header>
+<header>
+  <h1>The Church of Plouër-sur-Rance in 3D</h1>
+  <p><a href="../">&larr; Vanishing Point home</a></p>
+</header>
+<div class="bande"></div>
 <main>
-  <p>The 3D model is on its way. Please come back soon!</p>
-  <p><a href="../">&larr; Back to the home page</a></p>
+<p>Here's the 3D model of the Church of Saint-Pierre-et-Saint-Paul in Plouër-sur-Rance, in Brittany, France. It's my first worked example. I started drawing it in 2024 in GeoGebra, using my own formulas for perspective in motion: you set the height of the eye, how far you walk around the building and how much you look down.</p>
+<p>The drawing was then rewritten in JavaScript with the three.js library, with help from Claude (Opus 5.5, Anthropic's AI). The coordinates come from my file, plus measurements of the spire provided by the town hall. The stones, slates and plaster aren't photos: the program draws them. The sun follows its real path over Plouër, for the season and the time of day you pick.</p>
+
+<!--
+=====================================================================================
+ MAQUETTE 3D DE L'ÉGLISE SAINT-PIERRE-ET-SAINT-PAUL DE PLOUËR-SUR-RANCE
+ Widget HTML Elementor — page Exemples (créé avec Claude, 29/11/2026)
+ Version « eglise-definitif » : la maquette reste collée en haut de l'écran pendant
+ qu'on fait défiler les onglets et les curseurs placés dessous (voir « MAQUETTE COLLANTE »).
+-------------------------------------------------------------------------------------
+ À QUOI ÇA SERT
+   Affiche l'église en 3D (three.js), construite à partir du fichier GeoGebra
+   « eglise plouer sur rance avril 2024 » de Sémi Abdelmoula : volumes, textures
+   dessinées par programme (aucune photo), soleil réel de Plouër, vues prédéfinies
+   (dont une contre-plongée à hauteur d'homme devant la façade) et le bouton « Dessin 2024 ».
+ MODIFICATIONS DU 05/12/2026
+   - Un seul bouton « Dessin 2024 » : c'est l'ancien « Dessin 2024 + » (nom interne
+     « dessinplus »), mon dessin d'origine avec l'œil plus haut et l'église au centre des
+     rotations. L'ancienne vue exacte du fichier (nom interne « dessin ») n'a plus de bouton ;
+     son code (DESSIN, fenDessin) est gardé, inutilisé, au cas où.
+   - Les repères rouges (horizon, point centrique, cadre de 2024) ne sont plus tracés :
+     voir dessinerReperes().
+   - Contre-plongée possible : l'œil peut passer sous le point visé (maxPolarAngle),
+     plongée jusqu'à +60°, distance minimale 12 m ; garde-fou : l'œil reste à au moins
+     1,60 m du sol (OEIL_MIN), aussi à la souris et au doigt.
+   - Bouton « Contre-plongée » (VUES.contre) : face à la façade, œil à 1,60 m, à 18 m du
+     clocher, regard levé de 33°, centre de rotation sur l'axe du clocher (11,3 m de haut),
+     avec son propre objectif, plus large (70° au lieu de 40°, réglage « fov »). Cet objectif
+     reste tant qu'on manipule cette vue ; les autres boutons et « Faire le tour » reviennent
+     à l'objectif normal (« Faire le tour » repart d'abord autour de la croisée).
+   - Bouton « Télécharger l'image » (fonction telecharger) : enregistre la vue affichée en PNG
+     de 2400 px de large, avec le filigrane « semi-abdelmoula.com » en bas à droite
+     (texte et taille : constantes FILIGRANE et LARGEUR_IMAGE).
+
+ COMMENT ÇA MARCHE
+   - Ce widget ne contient que le code. Les coordonnées de l'église sont dans un fichier
+     à part, eglise-donnees.json, déposé sur Hostinger (comme sophia.glb pour Sophia).
+   - Son adresse est indiquée UNE SEULE FOIS, ci-dessous, dans data-donnees="…".
+     Si le fichier est déplacé ou renommé, changer cette adresse, sinon la maquette
+     affiche un message d'erreur à la place du dessin.
+   - three.js est chargé depuis esm.sh, version 0.160.0 (la même que les animations de Sophia).
+   - Tous les styles et identifiants commencent par #eglise-plouer ou eg- : ils ne touchent
+     pas au reste de la page.
+
+ COMMENT METTRE À JOUR LA MAQUETTE
+   Remplacer eglise-donnees.json sur Hostinger par la nouvelle version (même nom), puis
+   purger le cache LiteSpeed. Le widget lui-même n'a pas à être modifié.
+
+ RÉGLAGES FACILES (dans le code ci-dessous)
+   ORIENTATION_NEF (103°) : direction de la nef depuis le nord ; ORIGINE : vue de départ ;
+   PLUS : point de vue du bouton « Dessin 2024 » ; VUES.contre : la contre-plongée ; douceur des ombres au départ : value="0.6".
+
+ MAQUETTE COLLANTE (CSS « position: sticky » sur .fig)
+   En descendant dans la page, la maquette s'arrête en haut de l'écran et les réglages
+   défilent dessous : on agit sur un curseur en voyant l'effet. Elle se décroche à la fin
+   du widget. La barre noire d'administration WordPress (quand on est connecté) est prise
+   en compte. Sur téléphone (écran de moins de 700 px de large), la maquette est un peu
+   moins haute pour laisser de la place aux curseurs. Pour supprimer ce comportement,
+   remplacer « position:sticky » par « position:relative » dans la ligne .fig ci-dessous.
+=====================================================================================
+-->
+<div id="eglise-plouer" data-donnees="eglise-donnees.json">
+<div class="fig" id="eg-fig"><p class="eg-attente">Loading the model…</p><svg id="eg-reperes" aria-hidden="true"></svg></div>
+<div class="onglets" role="tablist" aria-label="Model controls">
+ <button type="button" role="tab" id="eg-t-pres" aria-controls="eg-p-pres" aria-selected="true">Overview</button>
+ <button type="button" role="tab" id="eg-t-dessin" aria-controls="eg-p-dessin" aria-selected="false">2024 Drawing</button>
+ <button type="button" role="tab" id="eg-t-soleil" aria-controls="eg-p-soleil" aria-selected="false">Sun and Shadows</button>
+</div>
+<section class="panneau" role="tabpanel" id="eg-p-pres" aria-labelledby="eg-t-pres">
+ <div class="barre">
+  <button type="button" data-vue="tq" aria-pressed="true">Three-quarter</button>
+  <button type="button" data-vue="face">Front</button>
+  <button type="button" data-vue="cote">Side</button>
+  <button type="button" data-vue="arriere">Back</button>
+  <button type="button" data-vue="dessus">Top</button>
+  <button type="button" data-vue="contre">Looking up</button>
+  <button type="button" id="eg-tour" aria-pressed="false">Walk around</button>
+  <button type="button" id="eg-depart">Back to the start view</button>
+ </div>
+</section>
+<section class="panneau" role="tabpanel" id="eg-p-dessin" aria-labelledby="eg-t-dessin" hidden="">
+ <div class="barre">
+  <button type="button" data-vue="dessinplus">2024 Drawing</button>
+ </div>
+ <p class="mode" id="eg-mode" hidden=""></p>
+ <div class="ctrl">
+  <div class="curs"><input type="range" data-k="alfa" min="-180" max="180" step="1" aria-label="Around">
+   <div class="lig">Around: <b data-v="alfa"></b> <span id="eg-cap"></span></div>
+   <small>0°: facing the front; positive: you move to the church's right.</small></div>
+  <div class="curs"><input type="range" data-k="teta" min="-89" max="60" step="1" aria-label="Tilt">
+   <div class="lig">Tilt: <b data-v="teta"></b></div>
+   <small>0°: looking straight ahead; −90°: looking straight down.</small></div>
+  <div class="curs"><input type="range" data-k="dist" min="12" max="180" step="0.5" aria-label="Distance">
+   <div class="lig">Distance: <b data-v="dist"></b></div>
+   <small>From the eye to the center of rotation.</small></div>
+  <div class="curs"><input type="range" data-k="asc" min="0" max="50" step="0.1" aria-label="Elevator">
+   <div class="lig">Elevator: <b data-v="asc"></b></div>
+   <small>Height of the center of rotation above the ground.</small></div>
+ </div>
+</section>
+<section class="panneau" role="tabpanel" id="eg-p-soleil" aria-labelledby="eg-t-soleil" hidden="">
+ <div class="barre"><label class="heure">Sun <input type="range" id="eg-heure" min="6" max="22" step="0.25" value="17"> <output id="eg-hval">5:00 PM</output></label></div>
+ <div class="barre"><label class="heure">Sharp shadows <input type="range" id="eg-douceur" min="0" max="1" step="0.05" value="0.6"> soft</label></div>
+ <div class="barre"><button type="button" data-saison="mars">March 21</button><button type="button" data-saison="juin" aria-pressed="true">June 21</button><button type="button" data-saison="decembre">December 21</button></div>
+</section>
+<div class="barre"><button type="button" id="eg-telecharger">Download image</button></div>
+<p class="note">Mouse: drag to turn; the scroll wheel scrolls the page. On a touchscreen: press and hold on the model for a moment, then drag to turn; a quick swipe scrolls the page. The distance is set in the “2024 Drawing” tab. Textures are drawn by the program (no photos published). Real path of the sun over Plouër-sur-Rance (local time in France). The church is oriented from the aerial view: the nave points east-southeast, with its right side facing south. Ridge tiles, quoins, the dormers and cross of the spire, the clock, the side scrolls, the door frames, the annex and the chimney are based on photos by Sémi Abdelmoula, the drone view and a 2013 photo (photos not published). Spire based on measurements from the town hall; windows, buttresses and transept doors estimated from the photos.</p>
+</div>
+<style>
+#eglise-plouer{--eg-encre:#2b2118;--eg-pale:#6e6254;--eg-trait:#d8d0c4;--eg-brun:#993300;max-width:1000px;margin:0 auto;font-family:inherit;color:var(--eg-encre)}
+#eglise-plouer *{box-sizing:border-box;min-width:0}
+#eglise-plouer .fig{position:sticky;top:var(--wp-admin--admin-bar--height,0px);z-index:5;height:min(62vh,640px,125vw);min-height:300px;border:1px solid var(--eg-trait);border-radius:8px;overflow:hidden;background:#cfdde8}
+@media (max-width:700px){#eglise-plouer .fig{height:min(50vh,125vw);min-height:260px}}
+#eglise-plouer .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#eglise-plouer .fig.actif{box-shadow:0 0 0 3px var(--eg-brun)}
+#eglise-plouer .eg-attente{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;font-size:16px;color:var(--eg-pale)}
+#eglise-plouer .barre{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+#eglise-plouer button{font:inherit;font-size:15px;line-height:1.2;min-height:44px;padding:8px 16px;border:1px solid var(--eg-brun);border-radius:6px;background:#fff;color:var(--eg-brun);cursor:pointer;text-transform:none;letter-spacing:normal}
+#eglise-plouer button:hover{background:#f6ece6;color:var(--eg-brun)}
+#eglise-plouer button[aria-pressed=true]{background:var(--eg-brun);color:#fff}
+#eglise-plouer button:focus-visible,#eglise-plouer input:focus-visible{outline:3px solid var(--eg-brun);outline-offset:2px}
+#eglise-plouer .onglets{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px;border-bottom:2px solid var(--eg-brun)}
+#eglise-plouer .onglets [role=tab]{border-bottom:none;border-radius:6px 6px 0 0;font-size:16px}
+#eglise-plouer .onglets [role=tab][aria-selected=true]{background:var(--eg-brun);color:#fff}
+#eglise-plouer .panneau{padding-top:4px}
+#eglise-plouer label.heure{display:flex;align-items:center;gap:10px;flex:1 1 260px;font-size:16px}
+#eglise-plouer label.heure input{flex:1;accent-color:var(--eg-brun);min-height:44px}
+#eglise-plouer label.heure output{min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+#eglise-plouer .ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;margin-top:8px}
+#eglise-plouer .curs{display:flex;flex-direction:column}
+#eglise-plouer .curs input{width:100%;accent-color:var(--eg-brun);min-height:40px}
+#eglise-plouer .curs .lig{font-size:16px}
+#eglise-plouer .curs .lig b{font-variant-numeric:tabular-nums}
+#eglise-plouer .curs .lig span{color:var(--eg-pale);font-size:15px}
+#eglise-plouer .curs small{font-size:13px;color:var(--eg-pale);line-height:1.35}
+#eglise-plouer .mode{font-size:14px;color:var(--eg-brun);margin:8px 0 0}
+#eglise-plouer .note{font-size:14px;color:var(--eg-pale);margin-top:14px;line-height:1.5}
+#eglise-plouer #eg-reperes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#eglise-plouer #eg-reperes text{font:13px Georgia,serif;fill:#8a2a00;paint-order:stroke;stroke:#f4f1ec;stroke-width:3px}
+@media (max-width:600px){#eglise-plouer .ctrl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import { OrbitControls } from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const RACINE = document.getElementById('eglise-plouer');
+const DONNEES_URL = RACINE.dataset.donnees;          // adresse du fichier eglise-donnees.json (attribut data-donnees)
+const attente = RACINE.querySelector('.eg-attente');
+let DONNEES;
+try { const rep = await fetch(DONNEES_URL); if (!rep.ok) throw new Error(rep.status); DONNEES = await rep.json(); }
+catch (err) {
+  attente.textContent = "The model could not be loaded: the file " + DONNEES_URL + " was not found (" + err.message + ").";
+  throw err;
+}
+attente.remove();
+{
+const TRAITS = DONNEES.traits, VOL = DONNEES.vol;
+/* ===== TEXTURES DESSINÉES PAR PROGRAMME (d'après les photos, sans les copier) =====
+   Chaque matériau est peint dans un canevas, une fois au chargement, avec un tirage au sort
+   « reproductible » (graine fixe) : l'église a toujours le même appareil de pierres.
+   Pour chaque matériau : une image de couleur et une image de relief (clair = en saillie),
+   et TAILLE = combien de mètres réels couvre une image (elle se répète ensuite).        */
+function hasard(graine) { let s = graine >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function canevas(n) { const c = document.createElement('canvas'); c.width = c.height = n; return [c, c.getContext('2d')]; }
+function teinte(hex, k) {               // éclaircit (k > 0) ou assombrit (k < 0) une couleur
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))));
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+function grain(ctx, N, R, force) {      // fin grain de la pierre
+  const img = ctx.getImageData(0, 0, N, N), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const v = (R() - 0.5) * force; d[i] += v; d[i+1] += v; d[i+2] += v; }
+  ctx.putImageData(img, 0, 0);
+}
+// Largeurs tirées au sort puis ramenées à une somme exacte de N : l'image se raccorde sans couture.
+function largeurs(R, N, lmin, lmax) {
+  const l = []; let s = 0; while (s < N) { const w = lmin + R() * (lmax - lmin); l.push(w); s += w; }
+  return l.map(w => w * N / s);
+}
+// Appareil de pierres en rangs (pierre de taille, granit, marches) : blocs réguliers.
+function appareil({ N = 512, graine, joint, couleurs, hRang, lPierre, ecartJoint, arrondi, grainForce }) {
+  const R = hasard(graine), [cC, c] = canevas(N), [cR, r] = canevas(N);
+  c.fillStyle = joint; c.fillRect(0, 0, N, N); r.fillStyle = '#202020'; r.fillRect(0, 0, N, N);
+  const hs = largeurs(R, N, hRang[0], hRang[1]); let y0 = 0;
+  for (const h of hs) {
+    const o = R() * N; let x = 0;
+    for (const w of largeurs(R, N, lPierre[0], lPierre[1])) {
+      const col = teinte(couleurs[Math.floor(R() * couleurs.length)], (R() - 0.5) * 0.2), e = ecartJoint;
+      for (const dx of [0, -N]) {
+        const X = (o + x) % N + dx;
+        c.fillStyle = col; r.fillStyle = '#c8c8c8';
+        for (const k of [c, r]) { k.beginPath(); k.roundRect(X + e, y0 + e, w - 2*e, h - 2*e, arrondi); k.fill(); }
+      }
+      x += w;
+    }
+    y0 += h;
+  }
+  grain(c, N, R, grainForce); return [cC, cR];
+}
+// Moellons de granit : pierres irrégulières, de tailles variées, dans un mortier clair et épais.
+function moellons({ N = 512, graine = 21 } = {}) {
+  const R = hasard(graine), [cC, c] = canevas(N), [cR, r] = canevas(N);
+  const COUL = ['#b4a387', '#a8977d', '#958d83', '#8a8279', '#9e8467', '#a07f63', '#c2b498', '#77716a', '#b09878', '#8f8a80'];
+  c.fillStyle = '#cfc4ae'; c.fillRect(0, 0, N, N); r.fillStyle = '#1a1a1a'; r.fillRect(0, 0, N, N);
+  for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${150+R()*60|0},${140+R()*50|0},${120+R()*40|0},0.25)`; c.fillRect(R()*N, R()*N, 2, 2); }
+  const pierre = (cx, cy, w, h) => {     // contour irrégulier qui épouse à peu près un rectangle w × h
+    const n = 8 + (R() * 4 | 0), pts = [], a = w / 2, b = h / 2, t0 = R() * 6.28;
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i / n * Math.PI * 2, ct = Math.cos(t), st = Math.sin(t);
+      const s = 1 / Math.max(Math.abs(ct) / a, Math.abs(st) / b), k = 0.86 + R() * 0.14;
+      pts.push([cx + ct * s * k, cy + st * s * k]);
+    }
+    return pts;
+  };
+  const hs = largeurs(R, N, 22, 58); let y0 = 0;
+  for (const h of hs) {
+    const o = R() * N; let x = 0;
+    for (const w of largeurs(R, N, 30, 110)) {
+      // parfois deux petites pierres superposées au lieu d'une grande
+      const sous = (h > 40 && R() < 0.3) ? [[y0, h / 2], [y0 + h / 2, h / 2]] : [[y0, h]];
+      for (const [ya, hb] of sous) {
+        const base = COUL[Math.floor(R() * COUL.length)], col = teinte(base, (R() - 0.5) * 0.18);
+        const e = 1.5 + R() * 2, pts = pierre(0, 0, w - 2*e, hb - 2*e);
+        for (const dx of [0, -N]) for (const dy of [0, -N]) {
+          const X = (o + x + w / 2) % N + dx, Y = ya + hb / 2 + dy;
+          const chemin = k => { k.beginPath(); pts.forEach(([px, py], i) => i ? k.lineTo(X + px, Y + py) : k.moveTo(X + px, Y + py)); k.closePath(); };
+          const g = c.createLinearGradient(0, Y - hb / 2, 0, Y + hb / 2);
+          g.addColorStop(0, teinte(base, 0.10)); g.addColorStop(0.5, col); g.addColorStop(1, teinte(base, -0.18));
+          chemin(c); c.fillStyle = g; c.fill();
+          const gr = r.createRadialGradient(X, Y, 1, X, Y, Math.max(w, hb) / 1.6);
+          gr.addColorStop(0, '#e8e8e8'); gr.addColorStop(1, '#7a7a7a');
+          chemin(r); r.fillStyle = gr; r.fill();
+        }
+      }
+      x += w;
+    }
+    y0 += h;
+  }
+  grain(c, N, R, 22); return [cC, cR];
+}
+function ardoise() {                    // rangs d'ardoises décalés, bord inférieur plus sombre
+  const N = 512, R = hasard(7), [cC, c] = canevas(N), [cR, r] = canevas(N);
+  c.fillStyle = '#4d555d'; c.fillRect(0, 0, N, N); r.fillStyle = '#000'; r.fillRect(0, 0, N, N);
+  const h = N / 9;                       // 9 rangs par image (≈ 11 cm de pureau pour 1 m)
+  for (let i = 0; i < 9; i++) {
+    const o = (i % 2) * 28 + R() * 8; let x = 0;
+    for (const w of largeurs(R, N, 44, 66)) {
+      const col = teinte('#7a838d', (R() - 0.5) * 0.28);
+      for (const dx of [0, -N]) {
+        const X = (o + x) % N + dx;
+        const g = c.createLinearGradient(0, i*h, 0, (i+1)*h); g.addColorStop(0, teinte('#7a838d', 0.06)); g.addColorStop(1, col);
+        c.fillStyle = g; c.fillRect(X + 1.5, i*h, w - 3, h - 2);
+        const gr = r.createLinearGradient(0, i*h, 0, (i+1)*h); gr.addColorStop(0, '#555'); gr.addColorStop(1, '#ddd');
+        r.fillStyle = gr; r.fillRect(X + 1.5, i*h, w - 3, h - 2);
+      }
+      x += w;
+    }
+  }
+  grain(c, N, R, 14); return [cC, cR];
+}
+function enduit() {                     // enduit à la chaux : blanc cassé, taches et coulures douces
+  const N = 512, R = hasard(11), [cC, c] = canevas(N), [cR, r] = canevas(N);
+  c.fillStyle = '#ebe3d1'; c.fillRect(0, 0, N, N); r.fillStyle = '#808080'; r.fillRect(0, 0, N, N);
+  for (let i = 0; i < 70; i++) {
+    const x = R() * N, y = R() * N, rad = 20 + R() * 90, g = c.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, R() < 0.5 ? 'rgba(160,150,125,0.10)' : 'rgba(255,255,250,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(0, 0, N, N);
+  }
+  for (let i = 0; i < 18; i++) {         // coulures verticales, discrètes
+    const x = R() * N, l = 60 + R() * 200, y = R() * N; c.fillStyle = 'rgba(120,110,90,0.05)'; c.fillRect(x, y, 3 + R() * 6, l);
+  }
+  grain(c, N, R, 16); grain(r, N, R, 40); return [cC, cR];
+}
+function bois() {                       // portes : planches verticales
+  const N = 256, R = hasard(5), [cC, c] = canevas(N), [cR, r] = canevas(N);
+  for (let i = 0; i < 8; i++) { c.fillStyle = teinte('#8a4a2a', (R() - 0.5) * 0.2); c.fillRect(i * 32, 0, 32, N);
+    r.fillStyle = '#bbb'; r.fillRect(i * 32 + 2, 0, 28, N); c.fillStyle = 'rgba(40,20,10,0.6)'; c.fillRect(i * 32, 0, 2, N); }
+  for (let i = 0; i < 400; i++) { c.fillStyle = 'rgba(60,30,15,0.15)'; c.fillRect(R() * N, R() * N, 1, 10 + R() * 30); }
+  return [cC, cR];
+}
+function vitrail() {                    // baies : verre sombre et réseau de plomb en losanges
+  const N = 256, [cC, c] = canevas(N), [cR, r] = canevas(N), R = hasard(3);
+  c.fillStyle = '#2b3540'; c.fillRect(0, 0, N, N); r.fillStyle = '#333'; r.fillRect(0, 0, N, N);
+  for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(${90+R()*60|0},${100+R()*50|0},${120+R()*60|0},0.12)`; c.fillRect(R()*N, R()*N, 30, 30); }
+  c.strokeStyle = '#151a20'; c.lineWidth = 3; r.strokeStyle = '#ccc'; r.lineWidth = 3;
+  for (let k = -N; k < 2 * N; k += 32) for (const x of [c, r]) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + N, N); x.moveTo(k, N); x.lineTo(k + N, 0); x.stroke(); }
+  return [cC, cR];
+}
+const TEXTURES = {
+  // couleur et relief ; TAILLE en mètres couverts par une image
+  moellon: { taille: 2.2, f: () => moellons() },
+  pierre:  { taille: 1.6, f: () => appareil({ graine: 31, joint: '#bdb19a', hRang: [70, 90], lPierre: [140, 240], ecartJoint: 1.5,
+             arrondi: 2, grainForce: 18, couleurs: ['#d2c5ab', '#c9bb9f', '#d8ccb4', '#c4b498'] }) },
+  granit:  { taille: 1.6, f: () => appareil({ graine: 41, joint: '#6b675f', hRang: [70, 100], lPierre: [130, 230], ecartJoint: 1.5,
+             arrondi: 2, grainForce: 40, couleurs: ['#7c776f', '#857f76', '#726e67', '#8b867c'] }) },
+  marche:  { taille: 1.2, f: () => appareil({ graine: 51, joint: '#77736b', hRang: [256, 256], lPierre: [150, 260], ecartJoint: 1,
+             arrondi: 1, grainForce: 36, couleurs: ['#9c978d', '#a39e94', '#928d84'] }) },
+  ardoise: { taille: 1.0, f: ardoise },
+  enduit:  { taille: 3.0, f: enduit },
+  bois:    { taille: 1.4, f: bois },
+  baie:    { taille: 1.0, f: vitrail },
+};
+
+// repère GeoGebra (x, y, z ; z vers le haut) -> three.js (x, z, -y), centré sur l'axe de la nef
+const c0 = [20.4, 85, -1.7];
+const V = p => new THREE.Vector3(p[0]-c0[0], p[2]-c0[2], -(p[1]-c0[1]));
+const fig = document.getElementById('eg-fig');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // PCF : permet de flouter le bord des ombres (shadow.radius)
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+fig.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfdde8);
+scene.fog = new THREE.Fog(0xcfdde8, 120, 320);
+const camera = new THREE.PerspectiveCamera(40, 1.6, 0.5, 900);
+const ctl = new OrbitControls(camera, renderer.domElement); ctl.enableDamping = false; ctl.enablePan = false; ctl.enableZoom = false;   // la molette fait défiler la page
+ctl.maxPolarAngle = Math.PI * 0.84;   // jusqu'à ~60° de contre-plongée (l'œil peut passer sous le point visé) ctl.minDistance = 12; ctl.maxDistance = 180;
+ctl.touches = { ONE: -1, TWO: -1 };            // au doigt : rotation par appui long (voir plus bas), défilement libre sinon
+renderer.domElement.style.touchAction = 'pan-x pan-y';
+// --- lumière : un ciel doux (bleuté en haut, chaud en bas) et un soleil qui porte des ombres ---
+const ciel = new THREE.HemisphereLight(0xdfe9f5, 0x8a7c66, 0.55); scene.add(ciel);
+let douceur = 0.6;   // 0 = ombres nettes et sombres, 1 = ombres douces et claires (curseur « Ombres »)
+const soleil = new THREE.DirectionalLight(0xffe7c4, 3.2);
+soleil.castShadow = true; soleil.shadow.mapSize.set(4096, 4096);
+Object.assign(soleil.shadow.camera, {left:-40, right:40, top:40, bottom:-40, near:1, far:260});
+soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.03;
+scene.add(soleil, soleil.target);
+/* --- course réelle du soleil à Plouër-sur-Rance (48,53° N ; 2,00° O) ---
+   ORIENTATION_NEF : direction de la nef, de la façade vers le chœur, en degrés depuis le nord
+   (sens des aiguilles d'une montre). Estimée d'après la vue de dessus de Google Maps : à corriger
+   si besoin. L'heure du curseur est l'heure légale (heure d'été en juin).                      */
+const LAT = 48.53, LON = -2.00, ORIENTATION_NEF = 103;
+const SAISONS = { mars: { decl: 0, ete: false }, juin: { decl: 23.44, ete: true }, decembre: { decl: -23.44, ete: false } };
+let saison = 'juin';
+function placerSoleil(h) {
+  const rad = Math.PI / 180, s = SAISONS[saison], phi = LAT * rad, dec = s.decl * rad;
+  const solaire = h - (s.ete ? 2 : 1) + LON / 15;              // heure solaire vraie (approchée)
+  const H = (solaire - 12) * 15 * rad;
+  const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi)) + Math.PI;  // depuis le nord
+  const th = az - ORIENTATION_NEF * rad, a = Math.max(alt, 0.03);
+  const gx = Math.cos(a) * Math.sin(th), gy = Math.cos(a) * Math.cos(th), gz = Math.sin(a);   // repère GeoGebra
+  soleil.position.set(gx, gz, -gy).multiplyScalar(110); soleil.target.position.set(0, 8, 0);
+  const jour = alt > 0;
+  soleil.intensity = (jour ? 1.2 + 2.2 * Math.min(1, Math.sin(alt) * 2.2) : 0.15) * (1 - 0.45 * douceur);
+  ciel.intensity = 0.55 + 1.1 * douceur;                  // plus de lumière du ciel : ombres moins sombres
+  soleil.shadow.radius = 1 + 7 * douceur; soleil.shadow.blurSamples = 16;   // bord des ombres plus flou
+  soleil.color.setHSL(0.08, 0.8, 0.55 + 0.3 * Math.min(1, Math.sin(Math.max(alt, 0)) * 2));   // orangé au ras de l'horizon
+  const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  const h12 = (hh % 12) || 12, ampm = hh < 12 || hh === 24 ? 'AM' : 'PM';   // heure à l'américaine : 5:00 PM
+  document.getElementById('eg-hval').textContent = h12 + ':' + String(mm).padStart(2, '0') + ' ' + ampm + (jour ? '' : ' (night)');
+}
+// sol : chaussée claire, gris beige (la texture de pavés est gardée de côté, non utilisée)
+const solTex = new THREE.CanvasTexture(TEXTURES.marche.f()[0]); solTex.wrapS = solTex.wrapT = THREE.RepeatWrapping; solTex.repeat.set(90, 90); solTex.colorSpace = THREE.SRGBColorSpace;
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ color: 0xcdc8bd, roughness: 1 })   /* chaussée claire, comme sur les photos */);
+sol.rotation.x = -Math.PI/2; sol.position.y = -0.31; sol.receiveShadow = true; scene.add(sol);
+// --- matériaux texturés ---
+const MATS = {};
+for (const [nom, t] of Object.entries(TEXTURES)) {
+  const [cC, cR] = t.f();
+  const map = new THREE.CanvasTexture(cC), relief = new THREE.CanvasTexture(cR);
+  for (const x of [map, relief]) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; }
+  map.colorSpace = THREE.SRGBColorSpace;
+  MATS[nom] = new THREE.MeshStandardMaterial({ map, bumpMap: relief, bumpScale: nom === 'enduit' ? 0.4 : 2.2,
+    roughness: nom === 'baie' ? 0.35 : 0.92, metalness: 0, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  MATS[nom].userData.taille = t.taille;
+}
+// un polygone plan quelconque (même concave) -> triangles, avec coordonnées de texture en mètres :
+// u le long de l'horizontale du plan, v vers le haut de la pente (murs : v = hauteur)
+function triangles(poly, taille, pos, uv) {
+  let pts = poly.slice(); if (pts.length > 3) { const a = pts[0], b = pts[pts.length-1]; if (a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]) pts.pop(); }
+  let n = [0,0,0];
+  for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i+1)%pts.length];
+    n[0] += (p[1]-q[1])*(p[2]+q[2]); n[1] += (p[2]-q[2])*(p[0]+q[0]); n[2] += (p[0]-q[0])*(p[1]+q[1]); }
+  const N = new THREE.Vector3(...n).normalize();
+  let U, W;
+  if (Math.abs(N.z) > 0.97) { U = new THREE.Vector3(1,0,0); W = new THREE.Vector3(0,1,0); }
+  else { U = new THREE.Vector3(0,0,1).cross(N).normalize(); W = N.clone().cross(U).normalize(); if (W.z < 0) W.negate(); }
+  const ax = [0,1,2].reduce((m,i)=>Math.abs(n[i])>Math.abs(n[m])?i:m, 0);
+  const [a1, a2] = [[1,2],[0,2],[0,1]][ax];
+  const tri = THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[a1], p[a2])), []);
+  for (const t of tri) for (const i of t) {
+    const p = pts[i]; pos.push(...V(p).toArray());
+    const P3 = new THREE.Vector3(...p); uv.push(P3.dot(U) / taille, P3.dot(W) / taille);
+  }
+}
+// matériaux unis (sans texture) : fer forgé, cadran de l'horloge, menuiseries peintes
+const UNIS = { fer: [0x24262a, 0.45, 0.6], cadran: [0xf2efe6, 0.6, 0], menuiserie: [0x8b3a26, 0.7, 0] };
+for (const [nom, [col, rough, metal]] of Object.entries(UNIS)) {
+  MATS[nom] = new THREE.MeshStandardMaterial({ color: col, roughness: rough, metalness: metal, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  MATS[nom].userData.taille = 1;
+}
+for (const [m, polys] of Object.entries(VOL.faces)) {
+  const mat = MATS[m]; const pos = [], uv = [];
+  for (const p of polys) triangles(p, mat.userData.taille, pos, uv);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, mat); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
+}
+// faîtages et arêtiers : faîtières en terre cuite (vues sur la photo verticale du drone)
+{ const matF = new THREE.MeshStandardMaterial({ color: 0xa8653f, roughness: 0.8 });
+  for (const [a, b] of VOL.aretes) {
+    const A = V(a), B = V(b), d = B.clone().sub(A), L = d.length(); if (L < 0.05) continue;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, L, 8), matF);
+    m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.normalize());
+    m.castShadow = true; scene.add(m);
+  } }
+// rampes d'escalier en fer (tracées dans le fichier GeoGebra : mains courantes, montants et crosses) ;
+// la rampe de l'escalier de la porte droite est reprise en miroir pour la porte gauche
+{ const matR = new THREE.MeshStandardMaterial({ color: 0x26282a, roughness: 0.45, metalness: 0.6 });
+  const tube = (a, b, r) => { const A = V(a), B = V(b), d = B.clone().sub(A), L = d.length(); if (L < 0.01) return;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 10), matR);
+    m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.normalize());
+    m.castShadow = true; scene.add(m);
+    const boule = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), matR); boule.position.copy(A); scene.add(boule); };
+  const RAMPES = ['RAMPEGAUCHEESCALIERC', 'RAMPEDROITEESCALIERC', 'RAMPEDROITEESCALIERD', 'crossecg', 'crossecd'];
+  for (const l of TRAITS.lignes) {
+    if (!RAMPES.includes(l.n)) continue;
+    const r = l.n.startsWith('crosse') ? 0.022 : 0.028;
+    for (let i = 0; i < l.p.length - 1; i++) tube(l.p[i], l.p[i+1], r);
+    if (l.n === 'RAMPEDROITEESCALIERD') for (let i = 0; i < l.p.length - 1; i++)
+      tube([40.8 - l.p[i][0], l.p[i][1], l.p[i][2]], [40.8 - l.p[i+1][0], l.p[i+1][1], l.p[i+1][2]], r);
+  } }
+// traits du fichier GeoGebra (masqués au départ)
+const traits = new THREE.Group(); traits.visible = false; scene.add(traits);
+for (const l of TRAITS.lignes) {
+  if (l.c.toLowerCase() === '#dcdcdc') continue;
+  traits.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(l.p.map(V)), new THREE.LineBasicMaterial({color:0x1a1a1a})));
+}
+/* ===== CAMÉRA : TOUR, PLONGÉE, DISTANCE, ASCENSEUR — les formules f, g, h du fichier GeoGebra =====
+   regard = (-sin(tour) cos(plongée), cos(tour) cos(plongée), sin(plongée))      (repère GeoGebra, z vers le haut)
+   centre de rotation = (centre.x, centre.y, ascenseur) ; œil = centre - distance × regard.
+   Image : projection centrale sur le tableau. La fenêtre est décrite par ses bords en « tangentes »
+   (gauche, droite, bas, haut, à 1 m devant l'œil) : fenêtre centrée = mode libre ; fenêtre décalée = décentrement
+   du dessin de 2024. Passer de l'une à l'autre en douceur évite tout saut d'image.                        */
+const CROISEE = { x: 20.4, y: 91.5 };
+const DESSIN = {               // valeurs du fichier « eglise plouer sur rance avril 2024 »
+  centre: { x: 0, y: 63 + 20 }, alfa: -0.476474885794453 * 180 / Math.PI, teta: 0, dist: 63 + 20, asc: 30,
+  focale: 0.10 * 100, echelle: 209.09555921240852, x0: -20.744756904012455, y0: -142.98216285189702,
+  largeur: 1037, hauteur: 724,
+  eglise: { u0: -69, u1: 948, v0: -402, v1: 821 }      // étendue de toute l'église dans la fenêtre de 2024 (pixels)
+};
+const ORIGINE = { alfa: -35, teta: -22, dist: 92, asc: 8 };   // vue de départ
+// bouton « Dessin 2024 » (nom interne dessinplus, ancien « Dessin 2024 + ») : mêmes formules, plongée nulle et décentrement (les verticales restent verticales),
+// mais œil plus haut (40 m), vrai trois-quarts (tour −42°) et un peu plus près (88 m de la croisée) :
+// le sol est vu sous 23 à 34° au lieu de 16 à 22°, le raccourci est moins écrasant.
+const PLUS = { cx: 20.4, cy: 91.5, alfa: -42, teta: 0, dist: 88, asc: 40 };
+const VUES = {
+  tq: ORIGINE,
+  face:    { alfa: 0, teta: -6, dist: 95, asc: 12 },
+  cote:    { alfa: -90, teta: -8, dist: 82, asc: 9 },
+  arriere: { alfa: 150, teta: -18, dist: 85, asc: 8 },
+  dessus:  { alfa: 0, teta: -89, dist: 105, asc: 0 },
+  // contre-plongée : face à la façade, l'œil à 1,60 m du sol et à 18 m du clocher, regard levé de 33° ;
+  // centre de rotation sur l'axe du clocher (x = 20,4 ; y = 66,3) à 11,3 m ; objectif large (fov 70°)
+  contre:  { cx: 20.4, cy: 66.3, alfa: 0, teta: 33, dist: 21.46, asc: 11.29, fov: 70 }
+};
+const rad = Math.PI / 180, FOV_LIBRE = 40;
+const OEIL_MIN = -0.4;   // hauteur minimale de l'œil (repère GeoGebra) : le sol est à z = −2, donc 1,60 m au-dessus du sol
+const norm = a => ((a % 360) + 540) % 360 - 180;               // angle ramené dans ]-180°, 180°]
+let mode = 'libre';
+const etat = { cx: CROISEE.x, cy: CROISEE.y, ...ORIGINE };
+let fen = null;                                              // fenêtre courante {l, r, b, t} en tangentes
+// Vue libre : 40° en hauteur sur un écran large. Sur un écran étroit (téléphone en hauteur), on garde
+// au moins la même largeur de champ que sur PC (proportion 1,25) : l'église entière reste visible,
+// on voit simplement plus de ciel et de sol. Seul le cadrage change, pas la perspective.
+const PROP_MIN = 1.25;
+let fovCourant = FOV_LIBRE;   // objectif de la vue libre en cours (70° pour la contre-plongée, 40° sinon)
+function fenLibre(fov = FOV_LIBRE) { const w = fig.clientWidth, h = fig.clientHeight, t0 = Math.tan(fov / 2 * rad),
+  r = t0 * Math.max(w / h, PROP_MIN), t = r * h / w; return { l: -r, r, b: -t, t }; }
+function fenDessin() {          // fenêtre agrandie : toute l'église + marge, aux proportions de l'écran, même œil et même focale
+  const D = DESSIN, E = D.eglise, W = fig.clientWidth, H = fig.clientHeight, m = 0.07;
+  let u0 = E.u0, u1 = E.u1, v0 = E.v0, v1 = E.v1, du = u1 - u0, dv = v1 - v0;
+  u0 -= du * m; u1 += du * m; v0 -= dv * m; v1 += dv * m; du = u1 - u0; dv = v1 - v0;
+  if (du / dv < W / H) { const c = (u0 + u1) / 2, n = dv * W / H; u0 = c - n / 2; u1 = c + n / 2; }
+  else { const c = (v0 + v1) / 2, n = du * H / W; v0 = c - n / 2; v1 = c + n / 2; }
+  const f = D.echelle * D.focale;                             // focale en pixels du dessin
+  return { l: (u0 - D.x0) / f, r: (u1 - D.x0) / f, t: (D.y0 - v0) / f, b: (D.y0 - v1) / f, u0, u1, v0, v1 };
+}
+
+// fenêtre ajustée : la plus petite fenêtre (avec marge) qui contient toute l'église pour un point de vue donné
+const SOMMETS = []; for (const polys of Object.values(VOL.faces)) for (const p of polys) for (let i = 0; i < p.length; i += 2) SOMMETS.push(p[i]);
+function fenAjustee(e) {
+  const d = regard(e), o = [e.cx - e.dist*d[0], e.cy - e.dist*d[1], e.asc - e.dist*d[2]];
+  const nr = Math.hypot(d[1], d[0]), R = [d[1]/nr, -d[0]/nr, 0], U = [R[1]*d[2] - R[2]*d[1], R[2]*d[0] - R[0]*d[2], R[0]*d[1] - R[1]*d[0]];
+  let l = 1e9, r = -1e9, b = 1e9, t = -1e9;
+  for (const p of SOMMETS) { const v = [p[0]-o[0], p[1]-o[1], p[2]-o[2]], Z = v[0]*d[0]+v[1]*d[1]+v[2]*d[2]; if (Z < 1) continue;
+    const X = (v[0]*R[0]+v[1]*R[1]+v[2]*R[2]) / Z, Y = (v[0]*U[0]+v[1]*U[1]+v[2]*U[2]) / Z;
+    l = Math.min(l, X); r = Math.max(r, X); b = Math.min(b, Y); t = Math.max(t, Y); }
+  const W = fig.clientWidth, H = fig.clientHeight, m = 0.07, dl = r - l, dh = t - b;
+  l -= dl*m; r += dl*m; b -= dh*m; t += dh*m;
+  if ((r - l) / (t - b) < W / H) { const c = (l + r) / 2, n = (t - b) * W / H; l = c - n/2; r = c + n/2; }
+  else { const c = (b + t) / 2, n = (r - l) * H / W; b = c - n/2; t = c + n/2; }
+  return { l, r, b, t };
+}
+function projeter(F) {
+  const n = camera.near; camera.projectionMatrix.makePerspective(F.l * n, F.r * n, F.t * n, F.b * n, n, camera.far);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+function regard(e) { return [-Math.sin(e.alfa*rad)*Math.cos(e.teta*rad), Math.cos(e.alfa*rad)*Math.cos(e.teta*rad), Math.sin(e.teta*rad)]; }
+let pilotage = false;
+function appliquer() {
+  // garde-fou : l'œil reste au moins à hauteur d'homme (OEIL_MIN)
+  let d = regard(etat), z = etat.asc - etat.dist * d[2];
+  if (z < OEIL_MIN) { etat.teta = Math.asin(Math.max(-1, Math.min(1, (etat.asc - OEIL_MIN) / etat.dist))) / rad; d = regard(etat); }
+  const T = [etat.cx, etat.cy, etat.asc], oeil = [T[0] - etat.dist*d[0], T[1] - etat.dist*d[1], T[2] - etat.dist*d[2]];
+  pilotage = true; camera.position.copy(V(oeil)); ctl.target.copy(V(T)); camera.lookAt(ctl.target); ctl.update(); pilotage = false;
+  projeter(fen); majCurseurs();
+}
+ctl.addEventListener('change', () => {          // la souris ou le doigt ont bougé la caméra : on relit les réglages
+  if (pilotage) return;
+  const v = ctl.target.clone().sub(camera.position), L = v.length(); if (L < 1e-6) return;
+  const dg = [v.x / L, -v.z / L, v.y / L];
+  etat.teta = Math.asin(Math.max(-1, Math.min(1, dg[2]))) / rad; etat.alfa = Math.atan2(-dg[0], dg[1]) / rad; etat.dist = L;
+  if (etat.asc - etat.dist * Math.sin(etat.teta * rad) < OEIL_MIN) { appliquer(); return; }   // garde-fou à la souris aussi
+  projeter(fen); majCurseurs();
+});
+const inputs = RACINE.querySelectorAll('input[data-k]');
+const FMT = { alfa: v => Math.round(norm(v)) + '°', teta: v => Math.round(v) + '°', dist: v => v.toFixed(1) + ' m', asc: v => v.toFixed(1) + ' m' };
+const CAPS = ['north', 'north-northeast', 'northeast', 'east-northeast', 'east', 'east-southeast', 'southeast', 'south-southeast',
+              'south', 'south-southwest', 'southwest', 'west-southwest', 'west', 'west-northwest', 'northwest', 'north-northwest'];
+function majCurseurs() {
+  inputs.forEach(i => { i.value = i.dataset.k === 'alfa' ? norm(etat.alfa) : etat[i.dataset.k]; });
+  RACINE.querySelectorAll('[data-v]').forEach(s => { s.textContent = FMT[s.dataset.v](etat[s.dataset.v]); });
+  const cap = ((ORIENTATION_NEF - etat.alfa) % 360 + 360) % 360;   // direction du regard, depuis le nord
+  document.getElementById('eg-cap').textContent = '(looking ' + CAPS[Math.round(cap / 22.5) % 16] + ')';
+}
+// ----- transitions douces : on interpole les réglages ET la fenêtre -----
+let anim = null;
+function arreter() { if (anim) { cancelAnimationFrame(anim); anim = null; ctl.enabled = true; } stopTour(); }
+function boutons(nom) { RACINE.querySelectorAll('[data-vue]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vue === nom)); }
+const lisse = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+function allerA(B, F1, duree, fin) {
+  if (anim) cancelAnimationFrame(anim);
+  const A = { ...etat }, F0 = { ...fen }, da = norm(B.alfa - A.alfa), t0 = performance.now();
+  ctl.enabled = false;
+  const pas = t => {
+    const k = Math.min(1, (t - t0) / duree), e = lisse(k);
+    for (const c of ['cx', 'cy', 'teta', 'dist', 'asc']) etat[c] = A[c] + (B[c] - A[c]) * e;
+    etat.alfa = A.alfa + da * e;
+    fen = { l: F0.l + (F1.l - F0.l)*e, r: F0.r + (F1.r - F0.r)*e, b: F0.b + (F1.b - F0.b)*e, t: F0.t + (F1.t - F0.t)*e };
+    appliquer();
+    if (k < 1) anim = requestAnimationFrame(pas); else { anim = null; fen = F1; ctl.enabled = true; if (fin) fin(); }
+  };
+  anim = requestAnimationFrame(pas);
+}
+const reperes = document.getElementById('eg-reperes');
+function dessinerReperes() {     // repères de perspective : horizon, point centrique (et cadre de 2024 en mode « dessin »)
+  // 05/12/2026 : repères désactivés (la page n'en parle plus). Pour les remettre, supprimer la ligne suivante
+  // ET placer le calque #eg-reperes au-dessus de l'image 3D (sinon le canevas le recouvre).
+  reperes.innerHTML = ''; return;
+  if (mode === 'libre') { reperes.innerHTML = ''; return; }
+  const W = fig.clientWidth, H = fig.clientHeight;
+  const X = tx => (tx - fen.l) / (fen.r - fen.l) * W, Y = ty => (fen.t - ty) / (fen.t - fen.b) * H;
+  const px = X(0), py = Y(0), hauteur = mode === 'dessin' ? DESSIN.asc : PLUS.asc;
+  let s = `<line x1="0" y1="${py}" x2="${W}" y2="${py}" stroke="#b03a10" stroke-width="1.5"/>` +
+    `<text x="${W - 8}" y="${py - 7}" text-anchor="end">horizon (eye height: ${hauteur} m)</text>` +
+    `<circle cx="${px}" cy="${py}" r="5" fill="#b03a10"/><text x="${px + 9}" y="${py + 18}">center of vision</text>`;
+  if (mode === 'dessin') {
+    const D = DESSIN, f = D.echelle * D.focale, tx = u => (u - D.x0) / f, ty = v => (D.y0 - v) / f;
+    const x1 = X(tx(0)), y1 = Y(ty(0)), x2 = X(tx(D.largeur)), y2 = Y(ty(D.hauteur));
+    s += `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="none" stroke="#5a4a3a" stroke-width="1.5" stroke-dasharray="7 5"/>` +
+         `<text x="${x1 + 6}" y="${y2 - 8}">frame of the 2024 drawing</text>`;
+  }
+  reperes.innerHTML = s;
+}
+const TEXTE_MODE = {
+  dessin: "Viewpoint of the 2024 GeoGebra file: same eye, same line of sight, same focal length; the window is enlarged to show the whole church. Dotted: the frame of the original drawing; in red: the horizon and the center of vision. Touch the model to go back to the free view.",
+  dessinplus: "Viewpoint of my 2024 drawing, with the eye higher and the church at the center of rotation. Touch the model to go back to the free view."
+};
+function vue(nom) {
+  arreter(); boutons(nom);
+  if (nom === 'dessin' || nom === 'dessinplus') {
+    const D = DESSIN, B = nom === 'dessin' ? { cx: D.centre.x, cy: D.centre.y, alfa: D.alfa, teta: D.teta, dist: D.dist, asc: D.asc } : { ...PLUS };
+    const F = nom === 'dessin' ? fenDessin() : fenAjustee(B);
+    if (mode !== 'libre') { mode = 'libre'; dessinerReperes(); }
+    fovCourant = FOV_LIBRE;
+    allerA(B, F, 1600, () => { mode = nom; traits.visible = true; const m = document.getElementById('eg-mode'); m.textContent = TEXTE_MODE[nom]; m.hidden = false; dessinerReperes(); });
+    return;
+  }
+  quitterDessin(false);
+  fovCourant = VUES[nom].fov || FOV_LIBRE;
+  allerA({ cx: CROISEE.x, cy: CROISEE.y, ...VUES[nom] }, fenLibre(fovCourant), 1400);
+}
+// sortir de la vue de 2024 : même œil, le regard se tourne vers la croisée, la fenêtre se recentre
+function quitterDessin(doux = true) {
+  if (mode === 'libre') return;
+  mode = 'libre'; traits.visible = false; document.getElementById('eg-mode').hidden = true; dessinerReperes();
+  if (!doux) return;
+  const d = regard(etat), oeil = [etat.cx - etat.dist*d[0], etat.cy - etat.dist*d[1], etat.asc - etat.dist*d[2]];
+  const asc = 8, v = [CROISEE.x - oeil[0], CROISEE.y - oeil[1], asc - oeil[2]], L = Math.hypot(...v);
+  const B = { cx: CROISEE.x, cy: CROISEE.y, asc, dist: L, teta: Math.asin(v[2] / L) / rad, alfa: Math.atan2(-v[0], v[1]) / rad };
+  fovCourant = FOV_LIBRE; boutons(null); allerA(B, fenLibre(), 1100);
+}
+RACINE.querySelectorAll('[data-vue]').forEach(b => b.addEventListener('click', () => vue(b.dataset.vue)));
+document.getElementById('eg-depart').addEventListener('click', () => vue('tq'));
+ctl.addEventListener('start', () => { stopTour(); if (anim) return; if (mode !== 'libre') quitterDessin(); else boutons(null); });
+inputs.forEach(i => i.addEventListener('input', () => {
+  if (mode !== 'libre') { quitterDessin(); return; }
+  arreter(); etat[i.dataset.k] = +i.value; appliquer(); boutons(null);
+}));
+// ----- « Faire le tour » : travelling de 360° autour de la croisée, environ 40 s -----
+let tourAnim = null; const bTour = document.getElementById('eg-tour');
+function stopTour() { if (tourAnim) { cancelAnimationFrame(tourAnim); tourAnim = null; } bTour.setAttribute('aria-pressed', false); }
+bTour.addEventListener('click', () => {
+  if (tourAnim) { stopTour(); return; }
+  if (anim) { cancelAnimationFrame(anim); anim = null; ctl.enabled = true; }
+  const demarrer = () => {
+    bTour.setAttribute('aria-pressed', true); boutons(null);
+    let t0 = performance.now(); const a0 = etat.alfa;
+    const pas = t => { etat.alfa = norm(a0 + (t - t0) / 40000 * 360); appliquer(); tourAnim = requestAnimationFrame(pas); };
+    tourAnim = requestAnimationFrame(pas);
+  };
+  if (mode !== 'libre') { quitterDessin(); setTimeout(demarrer, 1150); }
+  else if (fovCourant !== FOV_LIBRE || etat.cx !== CROISEE.x || etat.cy !== CROISEE.y) {
+    // depuis la contre-plongée : on revient d'abord au tour habituel (croisée, objectif normal)
+    fovCourant = FOV_LIBRE; boutons(null);
+    allerA({ cx: CROISEE.x, cy: CROISEE.y, alfa: etat.alfa, teta: ORIGINE.teta, dist: ORIGINE.dist, asc: ORIGINE.asc }, fenLibre(), 1400, demarrer);
+  } else demarrer();
+});
+renderer.domElement.addEventListener('pointerdown', () => stopTour());
+// ----- onglets -----
+const ONGLETS = [...RACINE.querySelectorAll('[role=tab]')];
+function ouvrir(o) {
+  ONGLETS.forEach(x => { const sel = x === o; x.setAttribute('aria-selected', sel); x.tabIndex = sel ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !sel; });
+}
+ONGLETS.forEach((o, i) => {
+  o.addEventListener('click', () => ouvrir(o));
+  o.addEventListener('keydown', e => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (k) { const n = ONGLETS[(i + k + ONGLETS.length) % ONGLETS.length]; ouvrir(n); n.focus(); } });
+});
+// ----- au doigt : appui long (0,4 s sans bouger) puis glisser = tourner ; sinon la page défile -----
+{ const cv = renderer.domElement; let lp = null;
+  const fin = () => { if (lp) clearTimeout(lp.timer); lp = null; fig.classList.remove('actif'); };
+  cv.addEventListener('touchstart', e => {
+    fin(); if (e.touches.length !== 1) return;
+    lp = { x: e.touches[0].clientX, y: e.touches[0].clientY, arme: false };
+    lp.timer = setTimeout(() => { if (!lp) return; lp.arme = true; fig.classList.add('actif'); stopTour(); if (navigator.vibrate) navigator.vibrate(15);
+      if (mode !== 'libre') quitterDessin(); }, 400);
+  }, { passive: true });
+  cv.addEventListener('touchmove', e => {
+    if (!lp) return; const t = e.touches[0];
+    if (!lp.arme) { if (Math.hypot(t.clientX - lp.x, t.clientY - lp.y) > 10) fin(); return; }
+    e.preventDefault(); if (anim) { lp.x = t.clientX; lp.y = t.clientY; return; }
+    etat.alfa = norm(etat.alfa - (t.clientX - lp.x) * 0.4);
+    etat.teta = Math.max(-89, Math.min(60, etat.teta + (t.clientY - lp.y) * 0.4));
+    lp.x = t.clientX; lp.y = t.clientY; boutons(null); appliquer();
+  }, { passive: false });
+  cv.addEventListener('touchend', fin); cv.addEventListener('touchcancel', fin);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+/* ----- « Télécharger l'image » : la vue affichée, en grand, avec le filigrane du site -----
+   On recalcule l'image à LARGEUR_IMAGE pixels de large (même cadrage que l'écran), on la copie
+   tout de suite dans un canevas 2D (obligatoire avec WebGL), on écrit le filigrane en bas à
+   droite, puis le navigateur l'enregistre sous NOM_FICHIER.                                   */
+const FILIGRANE = 'semi-abdelmoula.github.io', LARGEUR_IMAGE = 2400, NOM_FICHIER = 'church-plouer-sur-rance.png';
+function telecharger() {
+  const W = fig.clientWidth, H = fig.clientHeight, prAvant = renderer.getPixelRatio();
+  renderer.setPixelRatio(LARGEUR_IMAGE / W); renderer.setSize(W, H, false);
+  renderer.render(scene, camera);
+  const c = document.createElement('canvas'); c.width = renderer.domElement.width; c.height = renderer.domElement.height;
+  const g = c.getContext('2d'); g.drawImage(renderer.domElement, 0, 0);
+  renderer.setPixelRatio(prAvant); renderer.setSize(W, H, false);
+  const t = Math.round(c.width * 0.022);                       // taille du filigrane : 2,2 % de la largeur
+  g.font = t + 'px Georgia, serif'; g.textAlign = 'right'; g.textBaseline = 'bottom';
+  g.lineWidth = Math.max(2, t / 8); g.strokeStyle = 'rgba(40,30,20,0.55)'; g.fillStyle = 'rgba(255,255,255,0.8)';
+  g.strokeText(FILIGRANE, c.width - t, c.height - t * 0.8); g.fillText(FILIGRANE, c.width - t, c.height - t * 0.8);
+  c.toBlob(b => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = NOM_FICHIER;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }, 'image/png');
+}
+document.getElementById('eg-telecharger').addEventListener('click', telecharger);
+const curseur = document.getElementById('eg-heure');
+curseur.addEventListener('input', () => placerSoleil(+curseur.value));
+const cDouceur = document.getElementById('eg-douceur');
+cDouceur.addEventListener('input', () => { douceur = +cDouceur.value; placerSoleil(+curseur.value); });
+RACINE.querySelectorAll('[data-saison]').forEach(b => b.addEventListener('click', () => {
+  saison = b.dataset.saison; RACINE.querySelectorAll('[data-saison]').forEach(x => x.setAttribute('aria-pressed', x === b)); placerSoleil(+curseur.value); }));
+const ro = new ResizeObserver(() => { renderer.setSize(fig.clientWidth, fig.clientHeight, false); camera.aspect = fig.clientWidth / fig.clientHeight; fen = mode === 'dessin' ? fenDessin() : mode === 'dessinplus' ? fenAjustee(etat) : fenLibre(fovCourant); appliquer(); dessinerReperes(); });
+ro.observe(fig); renderer.setSize(fig.clientWidth, fig.clientHeight, false); fen = fenLibre(); appliquer(); placerSoleil(+curseur.value);
+renderer.setAnimationLoop(() => { ctl.update(); renderer.render(scene, camera); });
+}
+</script>
+
+<p>To walk around the church, only one thing changed from my 2024 drawing. In the drawing, you turned around a point far from the middle of the church. As you turned, the church slid across the picture and ended up leaving the frame. In the model, you turn around the heart of the building: the crossing, where the nave meets the two arms of the church. Now the church spins in place and stays in the middle of the picture. The “Walk around” button shows you how.</p>
+<p>The “Looking up” button puts you in front of the church, at eye level, looking up at the bell tower. For this view the lens is wider, like the ones architectural photographers use. The “Download image” button saves the current view to your device.</p>
+<p>The “2024 Drawing” button takes you back to the viewpoint of my original drawing, with two improvements made in 2026: the eye is higher, and you turn around the heart of the church, as explained above. In the same tab you'll find the four settings from my GeoGebra file. Play with them as much as you like, just like in GeoGebra, but with the power and smoothness of three.js.</p>
+
+<h2>The two pyramids of the spire</h2>
+<p>The spire sits on a rectangular base. It's made of two interlocking pyramids. The upper pyramid is the more slender one. The lower pyramid has its tip hidden inside the upper one, so you only see its bottom part, where it sticks out.</p>
+<p>To draw the spire, you have to find the lines where the faces of the two pyramids meet. You can find them with geometric constructions, the way carpenters do, or by calculation. Both methods come in handy in programming.</p>
+<p>Enjoy your visit!</p>
 </main>
+<div class="bande"></div>
+<footer>
+  <a href="../">Vanishing Point home</a> &middot; Sémi Abdelmoula &middot; French version: <a href="https://semi-abdelmoula.com/exemples/">semi-abdelmoula.com/exemples</a>
+</footer>
 </body>
 </html>
