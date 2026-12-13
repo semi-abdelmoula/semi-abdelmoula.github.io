@@ -10,7 +10,9 @@
   branche main, à la racine du dépôt semi-abdelmoula.github.io.
 
   COMMENT LE MODIFIER
-  - Les textes sont dans la partie <main>, en anglais.
+  - Les textes sont en anglais : dans <main> (introduction), puis dans les deux
+    bandeaux <section> (bleu ciel : l'église ; sable : appel aux suggestions).
+  - Le bouton « See the model » mène au dossier church/ (page de l'église).
   - Les couleurs sont regroupées dans :root (variables --ocre, --rouille...).
   - Le bandeau du haut est un dessin SVG : un carrelage vu en perspective
     centrale, dont toutes les lignes de profondeur convergent vers le point
@@ -42,6 +44,13 @@
   main{max-width:760px;margin:0 auto;padding:2.5rem 1.5rem 1rem}
   .bande{height:10px;background:linear-gradient(90deg,var(--rouille) 0 20%,var(--ocre) 20% 40%,
          var(--olive) 40% 60%,var(--ardoise) 60% 80%,var(--bordeaux) 80% 100%)}
+  .bandeau{padding:2.2rem 1.5rem;text-align:center}
+  .bandeau p{max-width:760px;margin:0 auto 1.1rem}
+  .ciel{background:#bcd9e8}
+  .sable{background:#ecdcb4}
+  .bouton{display:inline-block;padding:.55em 1.3em;border-radius:6px;background:var(--ardoise);
+          color:#fff;text-decoration:none;font-size:.95em}
+  .bouton:hover{background:var(--rouille)}
   footer{max-width:760px;margin:0 auto;padding:1.5rem;font-size:.85rem;color:#6b6470;text-align:center}
   footer a{color:var(--ardoise)}
 </style>
@@ -521,6 +530,17 @@
   <p>And what changes when you stop looking from one fixed spot? When the scene moves, or when your eye starts moving too?</p>
   <p>Honestly, this is the site I wish I'd had when I first got into perspective drawing. My starting point is GeoGebra, a free app for drawing geometric shapes.</p>
 </main>
+
+<section class="bandeau ciel">
+  <p>Here's a 3D model of a church in Brittany.</p>
+  <a class="bouton" href="church/">See the model &rarr;</a>
+</section>
+
+<section class="bandeau sable">
+  <p>What would you like me to go into next? The math behind the camera moving around it? Or how I built the model, step by step?</p>
+  <p>You can send me your suggestions through my contact page. It's on my French site, but feel free to write in English. I'm looking forward to your ideas. See you soon!</p>
+  <a class="bouton" href="https://semi-abdelmoula.com/contact/">Contact page &rarr;</a>
+</section>
 
 <div class="bande"></div>
 <footer>
