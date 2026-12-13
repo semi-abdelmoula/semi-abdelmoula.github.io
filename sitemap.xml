@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Plan du site « Vanishing Point » pour Google Search Console.
+     Ajouter une ligne <url> à chaque nouvelle page publiée. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://semi-abdelmoula.github.io/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://semi-abdelmoula.github.io/church/</loc><lastmod>2026-12-13</lastmod></url>
+</urlset>
