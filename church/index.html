@@ -87,7 +87,9 @@
    - Son adresse est indiquée UNE SEULE FOIS, ci-dessous, dans data-donnees="…".
      Si le fichier est déplacé ou renommé, changer cette adresse, sinon la maquette
      affiche un message d'erreur à la place du dessin.
-   - three.js est chargé depuis esm.sh, version 0.160.0 (la même que les animations de Sophia).
+   - three.js est dans le dépôt lui-même (dossier lib/, version 0.160.0, la même que les
+     animations de Sophia) : la page ne dépend d'aucun serveur extérieur (avant le 17/12/2026,
+     three.js venait d'esm.sh).
    - Tous les styles et identifiants commencent par #eglise-plouer ou eg- : ils ne touchent
      pas au reste de la page.
 
@@ -189,8 +191,8 @@
 @media (max-width:600px){#eglise-plouer .ctrl{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script type="module">
-import * as THREE from 'https://esm.sh/three@0.160.0';
-import { OrbitControls } from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from '../lib/three.module.min.js';
+import { OrbitControls } from '../lib/OrbitControls.js';
 
 const RACINE = document.getElementById('eglise-plouer');
 const DONNEES_URL = RACINE.dataset.donnees;          // adresse du fichier eglise-donnees.json (attribut data-donnees)
