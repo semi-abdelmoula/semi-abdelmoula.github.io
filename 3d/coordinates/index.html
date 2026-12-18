@@ -55,7 +55,10 @@
          color:#7a6a55;font-size:.85em;background:#fbf7ef}
   .texte b{color:#5a4a38}
 
-  /* Trois vues */
+  /* Planche : trois vues alignées (convention américaine, « third-angle ») */
+  .planche{background:#fffdf8;border:1px solid #ddd2bf;border-radius:10px;padding:10px;margin:1.5rem auto;max-width:940px;overflow-x:auto}
+  .planche svg{display:block;width:100%;min-width:560px;height:auto}
+  /* (anciennes vues séparées, plus utilisées) */
   .vues{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:1.5rem 0}
   .vue{background:#fffdf8;border:1px solid #ddd2bf;border-radius:10px;padding:8px 8px 4px;flex:1 1 280px;max-width:470px}
   .vue h3{margin:0 0 4px;font-size:.85em;text-align:center;font-weight:normal;font-style:italic}
@@ -84,6 +87,8 @@
   .barre button{font:inherit;font-size:16px;padding:7px 16px;border-radius:20px;border:1px solid #d9cfbf;background:#fffaf1;color:#2b2a33;cursor:pointer}
   .barre button.principal{background:#8c2f1e;border-color:#8c2f1e;color:#fff}
   .note{text-align:center;font-size:.8em;color:#6b6470}
+  .glisser{display:none}
+  @media (max-width:700px){ .glisser{display:block;margin-top:-1rem} }
   @media (max-width:600px){ body{font-size:18px} .scene{aspect-ratio:4/5} }
 </style>
 </head>
@@ -98,11 +103,8 @@
 <div class="texte"><b>Texte de Sémi — ouverture.</b> Ce que l'on va faire et pourquoi ; la boussole : « on lira d'abord les mesures sur des plans, comme un architecte, puis on les traduira dans la langue de three.js ».</div>
 
 <h2>The house, in three views</h2>
-<div class="vues">
-  <div class="vue"><h3>Front view</h3><svg id="v-face"></svg></div>
-  <div class="vue"><h3>Side view, from the right</h3><svg id="v-cote"></svg></div>
-  <div class="vue"><h3>Top view</h3><svg id="v-dessus"></svg></div>
-</div>
+<div class="planche"><svg id="v-planche" role="img" aria-label="Front, right side and top views of the house, aligned as in a technical drawing"></svg></div>
+<p class="note glisser">Small screen: swipe the drawing sideways to see the side view.</p>
 <p class="note">All measurements in meters. O is the spot on the ground where the observer stands.</p>
 
 <div class="texte"><b>Texte de Sémi — lire les vues.</b> Le point de référence O (pourquoi le sol et pas l'œil : les observateurs n'ont pas la même taille). Les trois mesures et leurs signes. La clé : chaque vue ne montre que deux mesures (face : gauche/droite et hauteur ; côté : avant/arrière et hauteur ; dessus : gauche/droite et avant/arrière), donc chaque mesure se lit sur deux vues. Les « mouvements » : pour aller de O au point A, je fais 2 pas à gauche, 10 pas en avant, et je ne monte pas. D'où la première ligne du tableau.</div>
@@ -227,85 +229,101 @@ function vue(id, uMin, uMax, vMin, vMax, echelle) {
 }
 const MUR = { fill:'#efe2c8' }, TOIT = { fill:'#b9674a' }, PORTE = { fill:'#6d4a2f' }, VITRE = { fill:'#cfe3ee' };
 
-/* --- Vue de face : horizontal = droite, vertical = hauteur --- */
+/* ------------------------------------------------------------------------------
+   PLANCHE ALIGNÉE, convention américaine (« third-angle projection ») :
+     - vue de face en bas à gauche ;
+     - vue de dessus AU-DESSUS de la vue de face (même largeur : alignée verticalement) ;
+     - vue de droite À DROITE de la vue de face (mêmes hauteurs : alignée horizontalement) ;
+     - en haut à droite, la droite à 45° qui transfère les profondeurs (avant/arrière)
+       de la vue de dessus vers la vue de droite.
+   Coordonnées de dessin (en mètres) :
+     face   : (droite, haut)
+     droite : (SX + avant − aF, haut)           SX = bord gauche de la vue de droite
+     dessus : (droite, TY + avant − aF)         TY = bord bas de la vue de dessus
+   ------------------------------------------------------------------------------ */
 {
-  const V = vue('v-face', -3.6, 8.3, -2.2, 6.1, 24);
-  V.ligne(-3.6, 0, 8.3, 0, { stroke:'#8a7a62', 'stroke-width':1.2 });       // sol
+  const ECART = 2.6;                         // espace entre les vues (m)
+  const SX = dD + ECART + 1.2, TY = M.faite + ECART;
+  const cx = a => SX + (a - aF), ty = a => TY + (a - aF);   // avant → abscisse (vue de droite) / ordonnée (vue de dessus)
+  const V = vue('v-planche', -4.6, SX + M.profondeur + 3.2, -2.6, TY + M.profondeur + 2.4, 40);
+  const RAPPEL = { stroke:'#9aa9b8', 'stroke-width':0.8, 'stroke-dasharray':'4 3' };
+  const titre = (u, v, t) => V.texte(u, v, t, { 'font-size':15, 'font-style':'italic', fill:'#5a4a38' });
+
+  /* 1. Lignes de rappel (dessinées d'abord, sous les vues) */
+  // face ↔ dessus : les largeurs (droite) montent verticalement
+  for (const d of [dG, pG, pD, dMil, dD]) V.ligne(d, d === pG || d === pD ? M.porte.hauteur : (d === dMil ? M.faite : M.mur), d, ty(aF), RAPPEL);
+  // face ↔ droite : les hauteurs passent horizontalement
+  for (const h of [M.mur, M.faite]) V.ligne(h === M.faite ? dMil : dD, h, cx(aF), h, RAPPEL);
+  // dessus → droite à 45° → droite : les profondeurs (avant/arrière)
+  for (const a of [aF, fF, fA, aA]) {
+    V.ligne(dD, ty(a), cx(a), ty(a), RAPPEL);              // horizontale depuis la vue de dessus
+    V.ligne(cx(a), ty(a), cx(a), a === fF || a === fA ? fH : M.faite, RAPPEL);   // verticale vers la vue de droite
+  }
+  // la droite à 45°
+  V.ligne(cx(aF) - 0.8, ty(aF) - 0.8, cx(aA) + 0.8, ty(aA) + 0.8, { stroke:'#6b6257', 'stroke-width':1.1 });
+  V.texte(cx(aA) + 1.35, ty(aA) + 1.0, '45°', { 'font-size':12, fill:'#6b6257' });
+
+  /* 2. Vue de face */
+  V.ligne(-4.4, 0, SX + M.profondeur + 3, 0, { stroke:'#8a7a62', 'stroke-width':1.2 });   // sol (commun aux deux vues du bas)
   V.rect(dG, 0, dD, M.mur, MUR);
   V.poly([[dG, M.mur], [dMil, M.faite], [dD, M.mur]], TOIT);
   V.rect(pG, 0, pD, M.porte.hauteur, PORTE);
-  // ligne de O (droite = 0) et prolongement du mur de gauche, pour la cote de 2 m
-  V.ligne(0, -2.0, 0, 5.6, { stroke:'#6b6257', 'stroke-width':1, 'stroke-dasharray':'5 4' });
-  V.texte(0, 5.85, 'O', { 'font-size':13, 'font-style':'italic', fill:'#6b6257' });
-  V.ligne(dG, 0, dG, -2.0, { stroke:COTE, 'stroke-width':0.8, 'stroke-dasharray':'2 2' });
-  // cotes de la maison
-  V.cote(dG, 0, dD, 0, -0.75, M.largeur);
-  V.cote(dG, -1.8, 0, -1.8, 0.0001, -dG);
+  V.ligne(0, -2.4, 0, M.mur, { stroke:'#6b6257', 'stroke-width':1, 'stroke-dasharray':'6 4' });   // ligne de O
+  V.texte(0.4, -2.45, 'O', { 'font-size':14, 'font-style':'italic', fill:'#6b6257' });
+  V.ligne(dG, 0, dG, -2.4, { stroke:COTE, 'stroke-width':0.8, 'stroke-dasharray':'2 2' });
+  V.cote(dG, 0, dD, 0, -0.85, M.largeur);
+  V.cote(dG, -2.1, 0, -2.1, 0.0001, -dG, 0.4);
   V.cote(dG, 0, dG, M.mur, 0.9, M.mur);
-  V.cote(dD, 0, dD, M.faite, -1.0, M.faite);
-  V.ligne(dMil, M.faite, dD + 1.15, M.faite, { stroke:COTE, 'stroke-width':0.8, 'stroke-dasharray':'2 2' });
-  // cotes de la porte
-  V.cote(dG, 1.0, pG, 1.0, 0.0001, M.porte.depuisGauche);
-  V.cote(pG, M.porte.hauteur + 0.15, pD, M.porte.hauteur + 0.15, 0.0001, M.porte.largeur, 0.38);
-  V.cote(pD + 0.35, 0, pD + 0.35, M.porte.hauteur, -0.0001, M.porte.hauteur);
-  V.fleche(6.2, -1.45, 1.1, 0, 'right');
-  V.fleche(-3.1, 3.8, 0, 1.1, 'up');
-  V.point(dG, 0, 'A', -0.35, 0.4);
-  V.point(dD, M.mur, 'C', 0.4, 0.3);
-  V.point(dMil, M.faite, 'D', 0, 0.42);
-  V.point(pG, M.porte.hauteur, 'F', -0.35, -0.3);
-}
+  V.cote(dG, 0, dG, M.faite, 2.0, M.faite);
+  V.ligne(dMil, M.faite, dG - 2.15, M.faite, { stroke:COTE, 'stroke-width':0.8, 'stroke-dasharray':'2 2' });
+  V.cote(dG, 1.0, pG, 1.0, 0.0001, M.porte.depuisGauche, 0.4);
+  V.cote(pG, M.porte.hauteur + 0.15, pD, M.porte.hauteur + 0.15, 0.0001, M.porte.largeur, 0.36);
+  V.cote(pD + 0.35, 0, pD + 0.35, M.porte.hauteur, -0.0001, M.porte.hauteur, 0.45);
+  titre(dMil, -2.95 + 0.5, '');
+  V.fleche(dD - 1.4, -1.75, 1.1, 0, 'right');
+  V.fleche(-4.1, 0.6, 0, 1.1, 'up');
+  V.point(dG, 0, 'A', -0.4, 0.42);
+  V.point(dD, M.mur, 'C', 0.4, -0.38);
+  V.point(dMil, M.faite, 'D', -0.45, 0.35);
+  V.point(pG, M.porte.hauteur, 'F', -0.4, -0.3);
 
-/* --- Vue de côté, depuis la droite : horizontal = avant, vertical = hauteur --- */
-{
-  const V = vue('v-cote', 7.6, 18.6, -2.2, 6.1, 24);
-  V.ligne(7.6, 0, 18.6, 0, { stroke:'#8a7a62', 'stroke-width':1.2 });
-  V.rect(aF, 0, aA, M.mur, MUR);
-  V.rect(aF, M.mur, aA, M.faite, TOIT);
-  V.ligne(aF, M.faite, aA, M.faite, { 'stroke-width':2.2 });                       // faîte
-  V.rect(fF, fB, fA, fH, VITRE);
-  V.ligne((fF + fA) / 2, fB, (fF + fA) / 2, fH, { 'stroke-width':1 });
-  V.cote(aF, 0, aA, 0, -0.75, M.profondeur);
-  V.cote(aA, 0, aA, M.mur, -0.7, M.mur);
-  V.cote(aA, 0, aA, M.faite, -1.45, M.faite);
-  V.cote(aF, fH + 0.3, fF, fH + 0.3, 0.0001, M.fenetre.depuisFacade, 0.38);
-  V.cote(fF, fH + 0.3, fA, fH + 0.3, 0.0001, M.fenetre.largeur, 0.38);
-  V.cote(fA + 0.35, fB, fA + 0.35, fH, -0.0001, M.fenetre.hauteur);
-  V.cote(fA + 0.35, 0, fA + 0.35, fB, -0.0001, M.fenetre.allege);
-  // rappel : façade à 10 m devant O (O est hors du dessin, vers la gauche)
-  V.ligne(8.0, -1.5, aF, -1.5, { stroke:COTE, 'stroke-width':1, 'marker-end':'url(#f-v-cote)' });
-  V.texte(8.75, -1.15, 'front wall: 10 m ahead of O', { 'font-size':11.5, fill:COTE, 'text-anchor':'start' });
-  V.ligne(aF, -1.7, aF, -1.3, { stroke:COTE, 'stroke-width':1 });
-  V.fleche(16.4, -1.45, 1.1, 0, 'ahead');
-  V.fleche(8.1, 3.8, 0, 1.1, 'up');
-  V.point(aF, M.mur, 'C', -0.4, -0.35);
-  V.point(aA, 0, 'B', 0.35, 0.4);
-  V.point(aF, M.faite, 'D', -0.35, 0.35);
-  V.point(aA, M.faite, 'E', 0.35, 0.35);
-  V.point(fF, fH, 'G', -0.35, -0.32);
-}
+  /* 3. Vue de droite (à droite de la vue de face) */
+  V.rect(cx(aF), 0, cx(aA), M.mur, MUR);
+  V.rect(cx(aF), M.mur, cx(aA), M.faite, TOIT);
+  V.ligne(cx(aF), M.faite, cx(aA), M.faite, { 'stroke-width':2.2 });
+  V.rect(cx(fF), fB, cx(fA), fH, VITRE);
+  V.ligne(cx((fF + fA) / 2), fB, cx((fF + fA) / 2), fH, { 'stroke-width':1 });
+  V.cote(cx(aF), 0, cx(aA), 0, -0.85, M.profondeur);
+  V.cote(cx(aF), fH + 0.3, cx(fF), fH + 0.3, 0.0001, M.fenetre.depuisFacade, 0.36);
+  V.cote(cx(fF), fH + 0.3, cx(fA), fH + 0.3, 0.0001, M.fenetre.largeur, 0.36);
+  V.cote(cx(fA) + 0.35, fB, cx(fA) + 0.35, fH, -0.0001, M.fenetre.hauteur, 0.45);
+  V.cote(cx(fA) + 0.35, 0, cx(fA) + 0.35, fB, -0.0001, M.fenetre.allege, 0.45);
+  V.fleche(cx(aA) - 1.0, -1.75, 1.1, 0, 'ahead');
+  V.point(cx(aF), M.mur, 'C', -0.4, -0.38);
+  V.point(cx(aA), 0, 'B', 0.4, 0.42);
+  V.point(cx(aF), M.faite, 'D', -0.4, 0.38);
+  V.point(cx(aA), M.faite, 'E', 0.4, 0.38);
+  V.point(cx(fF), fH, 'G', -0.4, -0.32);
 
-/* --- Vue de dessus : horizontal = droite, vertical = avant --- */
-{
-  const V = vue('v-dessus', -4.2, 8.2, -1.6, 18.8, 21);
-  V.rect(dG, aF, dD, aA, TOIT);
-  V.ligne(dMil, aF, dMil, aA, { 'stroke-width':2.2 });                            // faîte
-  V.ligne(pG, aF, pD, aF, { stroke:'#6d4a2f', 'stroke-width':5 });                // porte
-  V.ligne(dD, fF, dD, fA, { stroke:'#5b8db0', 'stroke-width':5 });                // fenêtre
-  // l'observateur en O
-  el(V.svg, 'circle', { cx:V.X(0), cy:V.Y(0), r:6, fill:'#fffdf8', stroke:ENCRE, 'stroke-width':1.6 });
-  el(V.svg, 'circle', { cx:V.X(0), cy:V.Y(0), r:2, fill:ENCRE });
-  V.texte(-0.75, -0.45, 'O', { 'font-size':14, 'font-style':'italic' });
-  V.ligne(0, 0, 0, aF, { stroke:'#6b6257', 'stroke-width':1, 'stroke-dasharray':'5 4' });
-  V.cote(0, 0, 0, aF, -0.9, M.devant);
-  V.cote(dG, aF - 1.2, 0, aF - 1.2, 0.0001, -dG);
-  V.cote(dG, aA, dD, aA, 1.5, M.largeur);
-  V.cote(dD, aF, dD, aA, -1.0, M.profondeur);
-  V.fleche(2.2, 0, 1.6, 0, 'right');
-  V.fleche(-3.4, 1.2, 0, 1.6, 'ahead');
-  V.point(dG, aF, 'A', -0.6, -0.6);
-  V.point(dD, aA, 'B', 0.45, 0.45);
-  V.point(dMil, aA, 'E', 0, 0.65);
+  /* 4. Vue de dessus (au-dessus de la vue de face) */
+  V.rect(dG, ty(aF), dD, ty(aA), TOIT);
+  V.ligne(dMil, ty(aF), dMil, ty(aA), { 'stroke-width':2.2 });
+  V.ligne(pG, ty(aF), pD, ty(aF), { stroke:'#6d4a2f', 'stroke-width':5 });
+  V.ligne(dD, ty(fF), dD, ty(fA), { stroke:'#5b8db0', 'stroke-width':5 });
+  V.fleche(-4.1, ty(aF) + 1.0, 0, 1.1, 'ahead');
+  V.fleche(dG + 0.2, ty(aA) + 1.0, 1.1, 0, 'right');
+  // rappel : O est 10 m en avant de la façade, c'est-à-dire « vers le bas » de cette vue
+  V.ligne(dG - 0.9, ty(aF), dG - 0.9, ty(aF) - 1.6, { stroke:COTE, 'stroke-width':1, 'marker-end':'url(#f-v-planche)' });
+  V.texte(dG - 1.05, ty(aF) - 0.55, 'O: 10 m', { 'font-size':12, fill:COTE, 'text-anchor':'end' });
+  V.point(dG, ty(aF), 'A', -0.45, 0.4);
+  V.point(dD, ty(aA), 'B', 0.4, 0.42);
+  V.point(dMil, ty(aA), 'E', 0, 0.48);
+
+  /* 5. Titres des vues */
+  titre(dMil, -2.45 + 0.0, '');
+  V.texte(dMil + 2.6, -2.35, 'FRONT VIEW', { 'font-size':12.5, 'letter-spacing':'1.5', fill:'#5a4a38' });
+  V.texte(cx(aF) + M.profondeur / 2 + 1.6, -2.35, 'RIGHT SIDE VIEW', { 'font-size':12.5, 'letter-spacing':'1.5', fill:'#5a4a38' });
+  V.texte(dMil + 2.6, ty(aA) + 1.95, 'TOP VIEW', { 'font-size':12.5, 'letter-spacing':'1.5', fill:'#5a4a38' });
 }
 
 /* ============================== LA SCÈNE 3D ============================== */
