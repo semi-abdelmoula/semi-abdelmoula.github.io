@@ -51,6 +51,12 @@
   footer a{color:#3e5c76}
 
   /* Emplacements du texte à venir (brouillon) */
+  .repere{max-width:760px;margin:1.5rem auto;padding:.9rem 1.3rem;border:2px solid #b9a98f;border-radius:10px;background:#fbf6ec}
+  .repere-titre{margin:0 0 .4em;font-weight:bold;color:#5a4a38}
+  .repere ul{margin:.3em 0 .6em;padding-left:1.2em}
+  .repere li{margin:.35em 0}
+  .repere p{margin:.5em 0}
+  .repere-matheux{font-size:.93em;color:#4a4450}
   .texte{border:2px dashed #b9a98f;border-radius:10px;padding:.8rem 1.1rem;margin-top:1.5rem;margin-bottom:1.5rem;
          color:#7a6a55;font-size:.85em;background:#fbf7ef}
   .texte b{color:#5a4a38}
@@ -116,8 +122,18 @@
 <p class="note">All measurements in meters (1 m is about 3.3 feet): the house is about 26 feet wide and 20 feet deep. R is the reference point on the ground; the camera starts right above it.</p>
 <p class="note">The views are laid out the American way (third-angle projection).</p>
 
-<p>Everything is measured from one point, R, on the ground at the foot of the camera's tripod. Why the ground and not the eye? Because people are not all the same height, and the camera can go up or down. The ground doesn't move.</p>
-<p>From R, you reach any corner of the house in three moves: so many meters to the left or right, so many ahead or back, so many up or down. Right, ahead and up count as positive. Left, back and down get a minus sign.</p>
+<p>To tell someone where a corner of the house is, you do what you'd do when giving directions in the street: you start from a precise spot, you say which way to go, and you say how far. A starting point, ways to go, and a unit to count with: that's what mathematicians call a <b>coordinate system</b>.</p>
+<div class="repere">
+  <p class="repere-titre">Our coordinate system</p>
+  <ul>
+    <li>Origin: point R, on the ground at the foot of the tripod.</li>
+    <li>Three arrows, each one meter long, at right angles to each other: one pointing right, one ahead, one up. They are called the <b>basis vectors</b>, written <b>i</b>, <b>j</b> and <b>k</b>.</li>
+    <li>To reach a point, you take the first arrow so many times, then the second, then the third. These three numbers are the point's coordinates, always in this order: right, ahead, up. Going the other way (left, back, down) gives a negative number.</li>
+  </ul>
+  <p>The <i>Directions</i> button, in the 3D scene below, shows these three arrows.</p>
+  <p class="repere-matheux">For math-minded readers: (R; <b>i</b>, <b>j</b>, <b>k</b>) is a right-handed orthonormal frame, and for corner A, <span style="white-space:nowrap"><b>RA</b> = &minus;2&#8202;<b>i</b> + 10&#8202;<b>j</b> + 0&#8202;<b>k</b></span>.</p>
+</div>
+<p>Why put the origin on the ground and not at the eye? Because people are not all the same height, and the camera can go up or down. The ground doesn't move.</p>
 <p>Each view shows only two of these measurements. The front view gives left/right and height, the side view gives ahead/back and height, the top view gives left/right and ahead/back. So every measurement can be read on two views, and one view can check the other.</p>
 <p>An example: to go from R to corner A, walk 2 meters to the left, 10 meters ahead, and don't climb at all. So A = (&minus;2, 10, 0). That's the first line of the table below.</p>
 
@@ -541,18 +557,18 @@ new GLTFLoader().load('../../assets/models/camera-tripod-dslr.glb', gltf => {
   groupeCamera.remove(provisoire); groupeCamera.add(pivot);
 }, undefined, () => { /* échec du chargement : on garde la caméra simple */ });
 
-/* Bouton « Directions » : les trois sens, aux couleurs de la charte */
+/* Bouton « Directions » : les trois vecteurs de base i, j, k (1 m chacun), aux couleurs de la charte */
 const groupeDirections = new THREE.Group(); scene.add(groupeDirections);
 const FLECHES = {};
 function fleche(dir, longueur, nom, couleur, css) {
   const g = new THREE.Group();
-  g.add(new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0.03, 0), longueur, couleur, 0.4, 0.22));
-  const e = etiquette(nom, css, 0.42); e.position.copy(dir.clone().multiplyScalar(longueur + 0.55)).add(new THREE.Vector3(0, 0.2, 0)); g.add(e);
-  groupeDirections.add(g); FLECHES[nom] = g;
+  g.add(new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0.03, 0), longueur, couleur, 0.28, 0.16));
+  const e = etiquette(nom, css, 0.42); e.position.copy(dir.clone().multiplyScalar(longueur + 0.75)).add(new THREE.Vector3(0, 0.2, 0)); g.add(e);
+  groupeDirections.add(g); FLECHES[nom.split(' ').pop()] = g;   // clé : right, ahead, up
 }
-fleche(T(1, 0, 0).normalize(), 2.4, 'right', C3.x, '#c0392b');
-fleche(T(0, 1, 0).normalize(), 2.4, 'ahead', C3.z, '#2f63b8');
-fleche(T(0, 0, 1).normalize(), 2.4, 'up', C3.y, '#2e8540');
+fleche(T(1, 0, 0).normalize(), 1, 'i  right', C3.x, '#c0392b');
+fleche(T(0, 1, 0).normalize(), 1, 'j  ahead', C3.z, '#2f63b8');
+fleche(T(0, 0, 1).normalize(), 1, 'k  up', C3.y, '#2e8540');
 
 /* Bouton « Distances » : les cotes de R, aux couleurs de la charte.
    10 m (avant) en bleu, sur la ligne de R jusqu'à la façade ; 2 m (gauche) en rouge, devant la façade. */
@@ -593,7 +609,8 @@ const matRouge = new THREE.MeshStandardMaterial({ color:0xc62828, emissive:0x3b0
 const VUE = { pos:T(13, -5, 15), cible:T(1.5, 8, 1) };   // vue plongeante, pour lire les cotes au sol
 function vueDepart() {
   camera.fov = 40; camera.updateProjectionMatrix();
-  echelleEtiquettes(hote.clientWidth / hote.clientHeight < 1 ? 1.9 : 1);   // étiquettes plus grandes sur téléphone scene.fog = BRUME; if (FLECHES.up) FLECHES.up.visible = true;
+  echelleEtiquettes(hote.clientWidth / hote.clientHeight < 1 ? 1.9 : 1);   // étiquettes plus grandes sur téléphone
+  scene.fog = BRUME; if (FLECHES.up) FLECHES.up.visible = true;   // on rétablit la brume et la flèche « up » cachées par la vue d'en haut
   const etroit = hote.clientWidth / hote.clientHeight < 1;
   const cible = etroit ? T(1.5, 6.5, 1.5) : VUE.cible;   // téléphone : on recule et on recentre sur O et la maison
   const dir = VUE.pos.clone().sub(VUE.cible).multiplyScalar(etroit ? 1.45 : 1);
