@@ -554,7 +554,8 @@ const matRouge = new THREE.MeshStandardMaterial({ color:0xc62828, emissive:0x3b0
 // cadrage
 const VUE = { pos:T(13, -5, 15), cible:T(1.5, 8, 1) };   // vue plongeante, pour lire les cotes au sol
 function vueDepart() {
-  camera.fov = 40; camera.updateProjectionMatrix(); echelleEtiquettes(1); scene.fog = BRUME; if (FLECHES.up) FLECHES.up.visible = true;
+  camera.fov = 40; camera.updateProjectionMatrix();
+  echelleEtiquettes(hote.clientWidth / hote.clientHeight < 1 ? 1.9 : 1);   // étiquettes plus grandes sur téléphone scene.fog = BRUME; if (FLECHES.up) FLECHES.up.visible = true;
   const etroit = hote.clientWidth / hote.clientHeight < 1;
   const cible = etroit ? T(1.5, 6.5, 1.5) : VUE.cible;   // téléphone : on recule et on recentre sur O et la maison
   const dir = VUE.pos.clone().sub(VUE.cible).multiplyScalar(etroit ? 1.45 : 1);
