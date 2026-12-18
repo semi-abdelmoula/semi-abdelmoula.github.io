@@ -155,7 +155,15 @@
  <div class="barre"><button type="button" data-saison="mars">March 21</button><button type="button" data-saison="juin" aria-pressed="true">June 21</button><button type="button" data-saison="decembre">December 21</button></div>
 </section>
 <div class="barre"><button type="button" id="eg-telecharger">Download image</button></div>
-<p class="note">Mouse: drag to turn; the scroll wheel scrolls the page. On a touchscreen: press and hold on the model for a moment, then drag to turn; a quick swipe scrolls the page. The distance is set in the “2024 Drawing” tab. Textures are drawn by the program (no photos published). Real path of the sun over Plouër-sur-Rance (local time in France). The church is oriented from the aerial view: the nave points east-southeast, with its right side facing south. Ridge tiles, quoins, the dormers and cross of the spire, the clock, the side scrolls, the door frames, the annex and the chimney are based on photos by Sémi Abdelmoula, the drone view and a 2013 photo (photos not published). Spire based on measurements from the town hall; windows, buttresses and transept doors estimated from the photos.</p>
+<p class="note">Mouse: drag to turn; the scroll wheel scrolls the page. On a touchscreen: press and hold on the model for a moment, then drag to turn; a quick swipe scrolls the page. The distance is set in the “2024 Drawing” tab.</p>
+<p class="note"><strong>Sources and accuracy</strong></p>
+<ul class="note sources">
+ <li>Spire: length and width of its rectangular base, and the heights of both pyramid tips above it, provided by the town hall of Plouër-sur-Rance.</li>
+ <li>Orientation taken from the aerial view: the nave points east-southeast, with its right side facing south. The sun follows its real path over Plouër-sur-Rance (local time in France).</li>
+ <li>Based on photos by Sémi Abdelmoula, the drone view and a 2013 photo (photos not published): ridge tiles, quoins, the dormers and cross of the spire, the clock, the side scrolls, the door frames, the annex and the chimney.</li>
+ <li>Estimated from the photos: windows, buttresses and transept doors.</li>
+ <li>Textures: drawn by the program.</li>
+</ul>
 </div>
 <style>
 #eglise-plouer{--eg-encre:#2b2118;--eg-pale:#6e6254;--eg-trait:#d8d0c4;--eg-brun:#993300;max-width:1000px;margin:0 auto;font-family:inherit;color:var(--eg-encre)}
@@ -186,6 +194,9 @@
 #eglise-plouer .curs small{font-size:13px;color:var(--eg-pale);line-height:1.35}
 #eglise-plouer .mode{font-size:14px;color:var(--eg-brun);margin:8px 0 0}
 #eglise-plouer .note{font-size:14px;color:var(--eg-pale);margin-top:14px;line-height:1.5}
+/* Liste des sources sous la maquette (mesures, photos, estimations) */
+#eglise-plouer ul.sources{margin:4px 0 0;padding-left:1.2em}
+#eglise-plouer ul.sources li{margin-bottom:4px}
 #eglise-plouer #eg-reperes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #eglise-plouer #eg-reperes text{font:13px Georgia,serif;fill:#8a2a00;paint-order:stroke;stroke:#f4f1ec;stroke-width:3px}
 @media (max-width:600px){#eglise-plouer .ctrl{grid-template-columns:minmax(0,1fr)}}
