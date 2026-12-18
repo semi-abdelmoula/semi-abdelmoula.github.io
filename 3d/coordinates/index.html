@@ -24,6 +24,14 @@
     - Les réponses attendues de l'exercice sont calculées aussi à partir de MAISON.
     - Passage « coordonnées humaines » → three.js (utilisé en coulisses pour
       dessiner la 3D) :  x = droite,  y = haut,  z = − avant.
+    - Interrupteur de la scène 3D (ajouté le 18/12/2026) : sur écran tactile,
+      la scène est « endormie » par défaut : le doigt qui glisse dessus fait
+      défiler l'article. Le bouton « Explore in 3D » la réveille (le doigt fait
+      alors tourner la vue, liseré bleu), le bouton « Done », un appui en dehors
+      de la scène ou le fait de la faire sortir de l'écran la rendorment.
+      À la souris, rien ne change : on fait toujours tourner la vue en glissant,
+      et la molette fait défiler l'article (Ctrl + molette pour zoomer).
+      Code : bloc « INTERRUPTEUR TACTILE » dans le script, et styles .eveil.
     - three.js vient du dossier lib/ du dépôt (version 0.160.0), aucun serveur
       extérieur.
     - Les blocs en pointillés « Texte de Sémi » marquent les endroits où viendra
@@ -82,6 +90,15 @@
   .scene{position:relative;width:100%;aspect-ratio:16/10;min-height:320px;border-radius:10px;overflow:hidden;
          box-shadow:0 2px 14px rgba(60,40,20,.15);margin-top:1rem}
   .scene canvas{display:block;width:100%;height:100%;touch-action:none}
+  /* Interrupteur tactile : boutons « Explore in 3D » / « Done » (cachés à la souris) */
+  .eveil{display:none;position:absolute;z-index:2;font:inherit;font-size:16px;padding:8px 18px;border-radius:20px;
+         border:1px solid #3e5c76;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .eveil.reveiller{left:50%;bottom:14px;transform:translateX(-50%);background:#3e5c76;color:#fff}
+  .eveil.endormir{right:12px;top:12px;background:#fffaf1;color:#2b2a33}
+  .scene.tactile .eveil.reveiller{display:block}
+  .scene.tactile.actif .eveil.reveiller{display:none}
+  .scene.tactile.actif .eveil.endormir{display:block}
+  .scene.actif{box-shadow:0 0 0 3px #3e5c76,0 2px 14px rgba(60,40,20,.15)}
 
   /* Exercice */
   .exo{overflow-x:auto;margin-top:1rem}
@@ -143,7 +160,10 @@
 <p>An example: to go from R to corner A, walk 2 meters to the left, 10 meters ahead, and don't climb at all. So A = (&minus;2, 10, 0). That's the first line of the table below.</p>
 
 <h2>Your turn</h2>
-<div class="scene" id="scene"></div>
+<div class="scene" id="scene">
+  <button class="eveil reveiller" id="bEveil" type="button">Explore in 3D</button>
+  <button class="eveil endormir" id="bSommeil" type="button">Done</button>
+</div>
 <div class="barre" id="boutons3d">
   <button id="bDirections" class="actif">Directions</button>
   <button id="bDistances">Distances</button>
@@ -152,7 +172,7 @@
   <button id="bPlus" aria-label="Zoom in">+</button>
   <button id="bMoins" aria-label="Zoom out">&minus;</button>
 </div>
-<p class="note">Drag to turn the view. To zoom: the + and &minus; buttons, Ctrl + mouse wheel, or pinch with two fingers.</p>
+<p class="note">Drag to turn the view. To zoom: the + and &minus; buttons, Ctrl + mouse wheel, or pinch with two fingers. On a touch screen, tap &ldquo;Explore in 3D&rdquo; first, and &ldquo;Done&rdquo; to scroll again.</p>
 <div class="exo">
   <table class="coords" id="tableau">
     <thead><tr>
@@ -653,6 +673,36 @@ document.getElementById('bDessus').addEventListener('click', () => {
 document.getElementById('bDepart').addEventListener('click', vueDepart);
 document.getElementById('bPlus').addEventListener('click', () => rapprocher(0.8));
 document.getElementById('bMoins').addEventListener('click', () => rapprocher(1.25));
+/* ======================= INTERRUPTEUR TACTILE =======================
+   Problème : sur téléphone ou tablette, le doigt posé sur la scène faisait
+   tourner la maison au lieu de faire défiler l'article.
+   Solution : la scène est « endormie » par défaut pour le toucher. Le doigt
+   la traverse et la page défile. « Explore in 3D » la réveille, « Done »
+   (ou un appui hors de la scène, ou la scène qui sort de l'écran) la rendort.
+   La souris et le stylet ne sont pas concernés : ils tournent toujours la vue. */
+const canvas3d = renderer.domElement;
+let eveillee = false;
+function eveiller(oui) {
+  eveillee = oui;
+  hote.classList.toggle('actif', oui);
+  canvas3d.style.touchAction = oui ? 'none' : 'manipulation';   // endormie : le navigateur garde défilement et zoom de la page
+}
+// Montrer les boutons dès qu'un écran tactile existe (y compris un PC hybride comme le Surface)
+if (matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0) hote.classList.add('tactile');
+// Endormie : on arrête les doigts avant qu'ils n'atteignent OrbitControls (phase de capture, sur le parent)
+hote.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch' && !eveillee && e.target === canvas3d) e.stopPropagation();
+}, true);
+document.getElementById('bEveil').addEventListener('click', () => eveiller(true));
+document.getElementById('bSommeil').addEventListener('click', () => eveiller(false));
+// Un appui ailleurs dans la page rendort la scène (sauf sur ses propres boutons)
+document.addEventListener('pointerdown', e => {
+  if (eveillee && !hote.contains(e.target) && !document.getElementById('boutons3d').contains(e.target)) eveiller(false);
+});
+// La scène sort de l'écran : on la rendort
+new IntersectionObserver(([entree]) => { if (!entree.isIntersecting) eveiller(false); }).observe(hote);
+eveiller(false);
+
 window.__essai3d = { camera, controls };   // pour les essais automatiques (sans effet pour le lecteur)
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
 
