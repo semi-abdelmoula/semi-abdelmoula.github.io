@@ -150,7 +150,7 @@
 <footer>
   <p class="slogan"><em>The precision of geometry, the freedom of painting.</em></p>
   <a href="../../">Vanishing Point home</a> &middot; Sémi Abdelmoula
-  <p class="licence">Camera model: &ldquo;Antique Camera&rdquo; by Maximilian Kamps (UX3D), public domain (CC0), from the Khronos glTF sample models.</p>
+  <p class="licence">Camera model: <a href="https://sketchfab.com/3d-models/camera-tripod-dslr-1-b3697aaa42d54b468980c064262344bf">&ldquo;Camera_tripod_dslr (1)&rdquo;</a> by BraveWaves1797, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (simplified for the web).</p>
   <p class="licence">&copy; 2026 Sémi Abdelmoula. You're welcome to reuse the text and images on this site for non-commercial purposes, as long as you credit the author and link back to semi-abdelmoula.github.io (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).</p>
 </footer>
 
@@ -499,11 +499,12 @@ const eR = etiquette('R', '#3b2a40', 0.5); eR.position.copy(T(-0.45, -0.45, 0.15
 /* La caméra sur son trépied, juste au-dessus de R */
 const HAUT_CAMERA = 1.6;                          // hauteur de la caméra (l'œil) au-dessus de R
 const groupeCamera = new THREE.Group(); scene.add(groupeCamera);
-/* Modèle 3D : « Antique Camera » (UX3D, Maximilian Kamps), domaine public CC0,
-   tiré des modèles d'exemple glTF du Khronos Group ; textures réduites à 512 px pour le web.
-   Fichier : assets/models/antique-camera.glb. En attendant son chargement (ou s'il échoue),
+/* Modèle 3D : « Camera_tripod_dslr (1) » par BraveWaves1797 (Sketchfab), licence CC BY 4.0
+   (réutilisation libre en citant l'auteur : crédit en bas de page).
+   Allégé pour le web (pièces fusionnées, géométrie simplifiée à 30 %, sans perte visible) : 0,9 Mo.
+   Fichier : assets/models/camera-tripod-dslr.glb. En attendant son chargement (ou s'il échoue),
    une caméra simple est dessinée à sa place. */
-const ROT_CAMERA = Math.PI;             // rotation (radians, autour de la verticale) pour que l'objectif regarde « devant »
+const ROT_CAMERA = -Math.PI / 2;             // rotation (radians, autour de la verticale) pour que l'objectif regarde « devant »
 function cameraSimple() {           // la première caméra (boîtier bleu, objectif sombre, trépied fin)
   const g = new THREE.Group();
   const matT = new THREE.MeshStandardMaterial({ color:0x2b2a33, roughness:0.5, metalness:0.3 });
@@ -522,14 +523,13 @@ function cameraSimple() {           // la première caméra (boîtier bleu, obje
   return g;
 }
 const provisoire = cameraSimple(); groupeCamera.add(provisoire);
-new GLTFLoader().load('../../assets/models/antique-camera.glb', gltf => {
+new GLTFLoader().load('../../assets/models/camera-tripod-dslr.glb', gltf => {
   const m = gltf.scene;
   m.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const boite = new THREE.Box3().setFromObject(m), taille = boite.getSize(new THREE.Vector3());
-  const k = (HAUT_CAMERA + 0.2) / taille.y;                 // mise à l'échelle : le haut de l'appareil un peu au-dessus de 1,60 m
+  const k = HAUT_CAMERA / (0.94 * taille.y);                // mise à l'échelle : l'objectif (à 94 % de la hauteur du modèle) à 1,60 m
   m.scale.setScalar(k);
-  const centre = boite.getCenter(new THREE.Vector3());
-  m.position.set(-centre.x * k, -boite.min.y * k, -centre.z * k);   // pied du trépied centré sur R, posé au sol
+  m.position.set(0, -boite.min.y * k, 0);                     // la colonne du trépied (origine du modèle) sur R, posée au sol
   const pivot = new THREE.Group(); pivot.add(m); pivot.rotation.y = ROT_CAMERA;
   groupeCamera.remove(provisoire); groupeCamera.add(pivot);
 }, undefined, () => { /* échec du chargement : on garde la caméra simple */ });

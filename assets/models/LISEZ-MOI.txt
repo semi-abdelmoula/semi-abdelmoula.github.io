@@ -1,15 +1,18 @@
 Dossier assets/models/ : modèles 3D utilisés par les pages de Vanishing Point
 =========================================================================
 
-antique-camera.glb
-  - Modèle « Antique Camera » : appareil photo ancien sur trépied.
-  - Auteur : Maximilian Kamps (UX3D), 2018.
-  - Licence : CC0 1.0 (domaine public), réutilisation libre, y compris dans un dépôt public.
-    https://creativecommons.org/publicdomain/zero/1.0/
-  - Source : modèles d'exemple glTF du Khronos Group,
-    https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera
-  - Remarque : un logo UX3D figure sur un pied du trépied (marque, hors licence CC0) ;
-    il est minuscule à l'écran.
-  - Modification (18/12/2026, Claude) : textures réduites à 512 x 512 px et converties
-    en JPEG (fichier ramené de 17,5 Mo à 1,1 Mo), géométrie inchangée.
-  - Utilisé par : 3d/coordinates/index.html (la caméra au-dessus du point R).
+camera-tripod-dslr.glb
+  - Modèle « Camera_tripod_dslr (1) » : appareil photo reflex sur trépied.
+  - Auteur : BraveWaves1797 (Sketchfab).
+  - Source : https://sketchfab.com/3d-models/camera-tripod-dslr-1-b3697aaa42d54b468980c064262344bf
+  - Licence : Creative Commons Attribution 4.0 (CC BY 4.0) :
+    réutilisation libre, y compris dans un dépôt public, À CONDITION de citer l'auteur,
+    avec un lien vers le modèle et la licence, et d'indiquer les modifications.
+    https://creativecommons.org/licenses/by/4.0/
+    → crédit placé en bas de la page 3d/coordinates/.
+  - Fichier GLB téléchargé par Sémi le 18/12/2026 (4,4 Mo).
+  - Modification (18/12/2026, Claude) : pièces de même matériau fusionnées, sommets soudés,
+    géométrie simplifiée à 30 % (aucune différence visible à l'écran), coordonnées quantifiées
+    (format glTF standard, lu par three.js sans décodeur) : fichier ramené à 0,9 Mo.
+  - Utilisé par : 3d/coordinates/index.html (la caméra au-dessus du point R),
+    tournée d'un quart de tour pour que l'objectif regarde « devant » (z négatif).
