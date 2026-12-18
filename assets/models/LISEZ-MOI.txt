@@ -1,0 +1,15 @@
+Dossier assets/models/ : modèles 3D utilisés par les pages de Vanishing Point
+=========================================================================
+
+antique-camera.glb
+  - Modèle « Antique Camera » : appareil photo ancien sur trépied.
+  - Auteur : Maximilian Kamps (UX3D), 2018.
+  - Licence : CC0 1.0 (domaine public), réutilisation libre, y compris dans un dépôt public.
+    https://creativecommons.org/publicdomain/zero/1.0/
+  - Source : modèles d'exemple glTF du Khronos Group,
+    https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera
+  - Remarque : un logo UX3D figure sur un pied du trépied (marque, hors licence CC0) ;
+    il est minuscule à l'écran.
+  - Modification (18/12/2026, Claude) : textures réduites à 512 x 512 px et converties
+    en JPEG (fichier ramené de 17,5 Mo à 1,1 Mo), géométrie inchangée.
+  - Utilisé par : 3d/coordinates/index.html (la caméra au-dessus du point R).

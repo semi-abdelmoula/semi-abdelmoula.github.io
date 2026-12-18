@@ -147,12 +147,14 @@
 <footer>
   <p class="slogan"><em>The precision of geometry, the freedom of painting.</em></p>
   <a href="../../">Vanishing Point home</a> &middot; Sémi Abdelmoula
+  <p class="licence">Camera model: &ldquo;Antique Camera&rdquo; by Maximilian Kamps (UX3D), public domain (CC0), from the Khronos glTF sample models.</p>
   <p class="licence">&copy; 2026 Sémi Abdelmoula. You're welcome to reuse the text and images on this site for non-commercial purposes, as long as you credit the author and link back to semi-abdelmoula.github.io (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).</p>
 </footer>
 
 <script type="module">
 import * as THREE from '../../lib/three.module.min.js';
 import { OrbitControls } from '../../lib/OrbitControls.js';
+import { GLTFLoader } from '../../lib/GLTFLoader.js';
 
 /* ======================= LA MAISON (toutes les cotes, en mètres) =======================
    Repère « humain » : d = droite (+) / gauche (−), a = avant (+) / arrière (−), h = haut.
@@ -479,29 +481,40 @@ const eR = etiquette('R', '#3b2a40', 0.5); eR.position.copy(T(-0.45, -0.45, 0.15
 /* La caméra sur son trépied, juste au-dessus de R */
 const HAUT_CAMERA = 1.6;                          // hauteur de la caméra (l'œil) au-dessus de R
 const groupeCamera = new THREE.Group(); scene.add(groupeCamera);
-const matPied = new THREE.MeshStandardMaterial({ color:0x4a4a4f, roughness:0.45, metalness:0.6 });
-const matBoitier = new THREE.MeshStandardMaterial({ color:0x26262b, roughness:0.35, metalness:0.4 });
-const TETE = HAUT_CAMERA - 0.13;
-for (let k = 0; k < 3; k++) {                     // trois pieds fins, écartés, qui ne touchent pas R
-  const ang = k * 2 * Math.PI / 3 + Math.PI / 2, r = 0.38;
-  const bas = new THREE.Vector3(r * Math.cos(ang), 0, r * Math.sin(ang)), haut = new THREE.Vector3(0, TETE - 0.25, 0);
-  const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.014, bas.distanceTo(haut), 8), matPied);
-  pied.position.copy(bas).add(haut).multiplyScalar(0.5);
-  pied.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), haut.clone().sub(bas).normalize());
-  pied.castShadow = true; groupeCamera.add(pied);
+/* Modèle 3D : « Antique Camera » (UX3D, Maximilian Kamps), domaine public CC0,
+   tiré des modèles d'exemple glTF du Khronos Group ; textures réduites à 512 px pour le web.
+   Fichier : assets/models/antique-camera.glb. En attendant son chargement (ou s'il échoue),
+   une caméra simple est dessinée à sa place. */
+const ROT_CAMERA = Math.PI;             // rotation (radians, autour de la verticale) pour que l'objectif regarde « devant »
+function cameraSimple() {           // la première caméra (boîtier bleu, objectif sombre, trépied fin)
+  const g = new THREE.Group();
+  const matT = new THREE.MeshStandardMaterial({ color:0x2b2a33, roughness:0.5, metalness:0.3 });
+  for (let k = 0; k < 3; k++) {
+    const ang = k * 2 * Math.PI / 3 + Math.PI / 6, r = 0.42;
+    const bas = new THREE.Vector3(r * Math.cos(ang), 0, r * Math.sin(ang)), haut = new THREE.Vector3(0, HAUT_CAMERA - 0.14, 0);
+    const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, bas.distanceTo(haut), 10), matT);
+    pied.position.copy(bas).add(haut).multiplyScalar(0.5);
+    pied.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), haut.clone().sub(bas).normalize());
+    pied.castShadow = true; g.add(pied);
+  }
+  const boitier = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.22), new THREE.MeshStandardMaterial({ color:0x3e5c76, roughness:0.4 }));
+  boitier.position.y = HAUT_CAMERA; boitier.castShadow = true; g.add(boitier);
+  const objectif = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.2, 24), matT);
+  objectif.rotation.x = Math.PI / 2; objectif.position.set(0, HAUT_CAMERA, -0.2); g.add(objectif);
+  return g;
 }
-const colonne = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.27, 10), matPied);
-colonne.position.y = TETE - 0.12; groupeCamera.add(colonne);
-const plateau = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 16), matPied);
-plateau.position.y = TETE; groupeCamera.add(plateau);
-const boitier = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.11), matBoitier);
-boitier.position.y = HAUT_CAMERA - 0.04; boitier.castShadow = true; groupeCamera.add(boitier);
-const viseur = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.04, 0.06), matBoitier);
-viseur.position.set(0, HAUT_CAMERA + 0.05, 0.01); groupeCamera.add(viseur);
-const objectif = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.12, 24), matPied);
-objectif.rotation.x = Math.PI / 2; objectif.position.set(0, HAUT_CAMERA - 0.04, -0.115); groupeCamera.add(objectif);   // l'objectif regarde « devant » (z négatif)
-const lentille = new THREE.Mesh(new THREE.CircleGeometry(0.036, 24), new THREE.MeshStandardMaterial({ color:0x6f8fb0, roughness:0.1, metalness:0.2 }));
-lentille.position.set(0, HAUT_CAMERA - 0.04, -0.176); lentille.rotation.y = Math.PI; groupeCamera.add(lentille);
+const provisoire = cameraSimple(); groupeCamera.add(provisoire);
+new GLTFLoader().load('../../assets/models/antique-camera.glb', gltf => {
+  const m = gltf.scene;
+  m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const boite = new THREE.Box3().setFromObject(m), taille = boite.getSize(new THREE.Vector3());
+  const k = (HAUT_CAMERA + 0.2) / taille.y;                 // mise à l'échelle : le haut de l'appareil un peu au-dessus de 1,60 m
+  m.scale.setScalar(k);
+  const centre = boite.getCenter(new THREE.Vector3());
+  m.position.set(-centre.x * k, -boite.min.y * k, -centre.z * k);   // pied du trépied centré sur R, posé au sol
+  const pivot = new THREE.Group(); pivot.add(m); pivot.rotation.y = ROT_CAMERA;
+  groupeCamera.remove(provisoire); groupeCamera.add(pivot);
+}, undefined, () => { /* échec du chargement : on garde la caméra simple */ });
 
 /* Bouton « Directions » : les trois sens, aux couleurs de la charte */
 const groupeDirections = new THREE.Group(); scene.add(groupeDirections);
@@ -587,6 +600,7 @@ document.getElementById('bDessus').addEventListener('click', () => {
   scene.fog = null;                      // pas de brume vue de si haut
 });
 document.getElementById('bDepart').addEventListener('click', vueDepart);
+window.__essai3d = { camera, controls };   // pour les essais automatiques (sans effet pour le lecteur)
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
 
 /* ============================== L'EXERCICE ============================== */

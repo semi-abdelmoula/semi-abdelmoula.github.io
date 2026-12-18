@@ -14,6 +14,11 @@ CONTENU
   à la souris ou au doigt (version 0.160.0).
   UNE SEULE LIGNE MODIFIÉE : vers la ligne 12, `from 'three'` a été remplacé
   par `from './three.module.min.js'`, pour qu'il trouve three.js dans ce dossier.
+- GLTFLoader.js : le module qui lit les modèles 3D au format glTF / .glb
+  (version 0.160.0). LIGNES MODIFIÉES : `from 'three'` → `from './three.module.min.js'`,
+  et `from '../utils/BufferGeometryUtils.js'` → `from './BufferGeometryUtils.js'`.
+- BufferGeometryUtils.js : outil dont GLTFLoader a besoin (version 0.160.0).
+  UNE SEULE LIGNE MODIFIÉE : `from 'three'` → `from './three.module.min.js'`.
 - LICENSE-three.txt : la licence de three.js (MIT, libre, y compris pour une
   copie comme celle-ci ; ce fichier doit rester à côté).
 
