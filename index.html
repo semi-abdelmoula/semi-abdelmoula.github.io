@@ -10,8 +10,9 @@
   branche main, à la racine du dépôt semi-abdelmoula.github.io.
 
   COMMENT LE MODIFIER
-  - Les textes sont en anglais : dans <main> (introduction), puis dans les deux
-    bandeaux <section> (bleu ciel : l'église ; sable : appel aux suggestions).
+  - Les textes sont en anglais : dans <main> (introduction), puis dans les
+    bandeaux <section> (bleu ciel : l'église ; crème : chapitre 1 et son sommaire,
+    un <li> par article publié ; sable : appel aux suggestions).
   - Le bouton « See the model » mène au dossier church/ (page de l'église).
   - Les couleurs sont regroupées dans :root (variables --ocre, --rouille...).
   - Ciel bleu : dégradé de la zone du titre (header .titre), du bleu soutenu au bleu pâle
@@ -51,6 +52,11 @@
   .bandeau p{max-width:760px;margin:0 auto 1.1rem}
   .ciel{background:#bcd9e8}
   .sable{background:#ecdcb4}
+  .chapitre{background:#f6efe1}
+  .chapitre .surtitre{margin:0 auto .2em;font-size:.8em;letter-spacing:.12em;text-transform:uppercase;color:var(--ardoise)}
+  .chapitre h2{margin:0 0 .8rem;font-size:1.5em;color:var(--encre)}
+  .chapitre .sommaire{display:inline-block;text-align:left;margin:0 auto 1.3rem;padding-left:1.4em}
+  .chapitre .sommaire a{color:var(--ardoise)}
   .bouton{display:inline-block;padding:.55em 1.3em;border-radius:6px;background:var(--ardoise);
           color:#fff;text-decoration:none;font-size:.95em}
   .bouton:hover{background:var(--rouille)}
@@ -540,6 +546,15 @@
 <section class="bandeau ciel">
   <p>Here's a 3D model of a church in Brittany.</p>
   <a class="bouton" href="church/">See the model &rarr;</a>
+</section>
+
+<section class="bandeau chapitre">
+  <p class="surtitre">Chapter 1</p>
+  <h2>From Coordinates to Camera Moves</h2>
+  <div><ol class="sommaire">
+    <li><a href="3d/coordinates/">Coordinates of a House</a></li>
+  </ol></div>
+  <a class="bouton" href="3d/">Start the chapter &rarr;</a>
 </section>
 
 <section class="bandeau sable">

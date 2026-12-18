@@ -3,8 +3,9 @@
   ============================================================================
   3d/coordinates/index.html — Article 1 de la série « coulisses de la 3D »
   (site « Vanishing Point »). Adresse : https://semi-abdelmoula.github.io/3d/coordinates/
-  BROUILLON (18/12/2026, avec Claude) : non relié à l'accueil, non indexé
-  (meta robots noindex), absent de sitemap.xml.
+  PUBLIÉ le 18/12/2026 : relié à la page du chapitre (/3d/) et à l'accueil,
+  indexé, présent dans sitemap.xml. Navigation : fil d'Ariane en haut,
+  liens « Chapter 1 contents » / « Next article » en bas.
 
   À QUOI ÇA SERT
     Le lecteur apprend à trouver lui-même, à partir de trois vues cotées
@@ -33,7 +34,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="description" content="Read three dimensioned views of a house and find the coordinates of its corners yourself, then check them on a 3D model.">
 <title>Coordinates of a House | Vanishing Point</title>
 <style>
   body{margin:0;background:#f6efe2;color:#2b2a33;font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.7}
@@ -57,6 +58,10 @@
   .repere li{margin:.35em 0}
   .repere p{margin:.5em 0}
   .repere-matheux{font-size:.93em;color:#4a4450}
+  .ariane{margin:0 0 .6em;font-size:.85em}
+  .navigation-article{max-width:760px;margin:2.5rem auto 1rem;padding-top:1rem;border-top:1px solid #d8ccb4;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6em}
+  .navigation-article a{color:#3e5c76}
+  .navigation-article .a-venir{font-style:italic;color:#6b6470}
   .texte{border:2px dashed #b9a98f;border-radius:10px;padding:.8rem 1.1rem;margin-top:1.5rem;margin-bottom:1.5rem;
          color:#7a6a55;font-size:.85em;background:#fbf7ef}
   .texte b{color:#5a4a38}
@@ -104,8 +109,8 @@
 </head>
 <body>
 <header>
+  <p class="ariane"><a href="../../">Vanishing Point</a> &rsaquo; <a href="../">Chapter 1 &middot; From Coordinates to Camera Moves</a></p>
   <h1>Coordinates of a House</h1>
-  <p><a href="../../">&larr; Vanishing Point home</a></p>
 </header>
 <div class="bande"></div>
 
@@ -167,6 +172,10 @@
 <p class="note">A green ball sits on the house: your point is right. A red ball shows where your point actually is.</p>
 
 <div class="texte"><b>Coming next: the same house in three.js.</b> This part is in progress.</div>
+<nav class="navigation-article">
+  <a href="../">&larr; Chapter 1 contents</a>
+  <span class="a-venir">Next article: coming soon</span>
+</nav>
 </main>
 
 <div class="bande"></div>
