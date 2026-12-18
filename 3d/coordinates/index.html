@@ -104,7 +104,7 @@
 <div class="bande"></div>
 
 <main>
-<div class="texte"><b>Texte de Sémi — ouverture.</b> Ce que l'on va faire et pourquoi ; la boussole : « on lira d'abord les mesures sur des plans, comme un architecte, puis on les traduira dans la langue de three.js ».</div>
+<p>How do you tell a computer where the corners of a house are? You give it three numbers for each corner. Before any software comes in, we'll find these numbers the way an architect would, by reading the measurements on the drawings. Later on, we'll translate them into the language of three.js.</p>
 
 <h2>The house, in three views</h2>
 <div class="situation"><svg id="v-situation" role="img" aria-label="Site plan: where the house stands in relation to the reference point R"></svg></div>
@@ -112,7 +112,10 @@
 <p class="note glisser">Small screen: swipe the drawing sideways to see the side view.</p>
 <p class="note">All measurements in meters. R is the reference point on the ground; the camera starts right above it.</p>
 
-<div class="texte"><b>Texte de Sémi — lire les vues.</b> Le point de référence O (pourquoi le sol et pas l'œil : les observateurs n'ont pas la même taille). Les trois mesures et leurs signes. La clé : chaque vue ne montre que deux mesures (face : gauche/droite et hauteur ; côté : avant/arrière et hauteur ; dessus : gauche/droite et avant/arrière), donc chaque mesure se lit sur deux vues. Les « mouvements » : pour aller de O au point A, je fais 2 pas à gauche, 10 pas en avant, et je ne monte pas. D'où la première ligne du tableau.</div>
+<p>Everything is measured from one point, R, on the ground at the foot of the camera's tripod. Why the ground and not the eye? Because people are not all the same height, and the camera can go up or down. The ground doesn't move.</p>
+<p>From R, you reach any corner of the house in three moves: so many meters to the left or right, so many ahead or back, so many up or down. Right, ahead and up count as positive. Left, back and down get a minus sign.</p>
+<p>Each view shows only two of these measurements. The front view gives left/right and height, the side view gives ahead/back and height, the top view gives left/right and ahead/back. So every measurement can be read on two views, and one view can check the other.</p>
+<p>An example: to go from R to corner A, walk 2 meters to the left, 10 meters ahead, and don't climb at all. So A = (&minus;2, 10, 0). That's the first line of the table below.</p>
 
 <h2>Your turn</h2>
 <div class="scene" id="scene"></div>
