@@ -9,8 +9,8 @@
   À QUOI ÇA SERT
     Le lecteur apprend à trouver lui-même, à partir de trois vues cotées
     (face, côté droit, dessus), les coordonnées des points d'une maison simple,
-    en prenant comme point de référence O le point du sol où se tient
-    l'observateur. Trois mesures, chacune avec un signe :
+    en prenant comme point de référence R le point du sol au pied du trépied
+    de la caméra (la lettre O est réservée à l'œil / la caméra, article 2). Trois mesures, chacune avec un signe :
         gauche (−) / droite (+)    arrière (−) / avant (+)    bas (−) / haut (+)
     Il remplit un tableau, puis le bouton « Check » place ses points dans la
     scène 3D : vert = juste (posé sur la maison), rouge = à revoir.
@@ -106,10 +106,10 @@
 <div class="texte"><b>Texte de Sémi — ouverture.</b> Ce que l'on va faire et pourquoi ; la boussole : « on lira d'abord les mesures sur des plans, comme un architecte, puis on les traduira dans la langue de three.js ».</div>
 
 <h2>The house, in three views</h2>
-<div class="situation"><svg id="v-situation" role="img" aria-label="Site plan: where the house stands in relation to the observer at O"></svg></div>
+<div class="situation"><svg id="v-situation" role="img" aria-label="Site plan: where the house stands in relation to the reference point R"></svg></div>
 <div class="planche"><svg id="v-planche" role="img" aria-label="Front, right side and top views of the house, aligned as in a technical drawing"></svg></div>
 <p class="note glisser">Small screen: swipe the drawing sideways to see the side view.</p>
-<p class="note">All measurements in meters. O is the spot on the ground where the observer stands.</p>
+<p class="note">All measurements in meters. R is the reference point on the ground; the camera starts right above it.</p>
 
 <div class="texte"><b>Texte de Sémi — lire les vues.</b> Le point de référence O (pourquoi le sol et pas l'œil : les observateurs n'ont pas la même taille). Les trois mesures et leurs signes. La clé : chaque vue ne montre que deux mesures (face : gauche/droite et hauteur ; côté : avant/arrière et hauteur ; dessus : gauche/droite et avant/arrière), donc chaque mesure se lit sur deux vues. Les « mouvements » : pour aller de O au point A, je fais 2 pas à gauche, 10 pas en avant, et je ne monte pas. D'où la première ligne du tableau.</div>
 
@@ -171,7 +171,7 @@ const fB = M.fenetre.allege, fH = M.fenetre.allege + M.fenetre.hauteur;
 const POINTS = [
   ['A', dG, aF, 0, null],
   ['B', dD, aA, 0, 'Top view: it is the back right corner. It sits on the ground.'],
-  ['C', dD, aF, M.mur, 'Front view for left/right and height. Which wall is it on? The front wall is 10 m ahead of O.'],
+  ['C', dD, aF, M.mur, 'Front view for left/right and height. Which wall is it on? The front wall is 10 m ahead of R.'],
   ['D', dMil, aF, M.faite, 'The ridge runs along the middle of the width.'],
   ['E', dMil, aA, M.faite, 'Same height as D, but at the back of the house.'],
   ['F', pG, aF, M.porte.hauteur, 'The door is in the front wall. Start from the left wall, then add the 3.5 m.'],
@@ -259,8 +259,9 @@ const MUR = { fill:'#efe2c8' }, TOIT = { fill:'#b9674a' }, PORTE = { fill:'#6d4a
   // l'observateur en O, bien visible
   el(V.svg, 'circle', { cx:V.X(0), cy:V.Y(0), r:16, fill:'#3e5c76', stroke:'#fffdf8', 'stroke-width':3 });
   el(V.svg, 'circle', { cx:V.X(0), cy:V.Y(0), r:4, fill:'#fffdf8' });
-  V.texte(-1.1, -1.05, 'O', { 'font-size':32, 'font-weight':'bold', 'font-style':'italic', fill:'#3e5c76' });
-  V.texte(1.7, -1.9, 'the observer stands here', { 'font-size':20, fill:'#3e5c76', 'font-style':'italic' });
+  V.texte(-1.1, -1.05, 'R', { 'font-size':32, 'font-weight':'bold', 'font-style':'italic', fill:'#3e5c76' });
+  V.texte(1.9, -1.15, 'reference point', { 'font-size':20, fill:'#3e5c76', 'font-style':'italic' });
+  V.texte(1.9, -2.0, '(the camera starts right above it)', { 'font-size':17, fill:'#3e5c76', 'font-style':'italic' });
   V.point(dG, aF, 'A', -0.55, -0.55);
 }
 
@@ -305,7 +306,7 @@ const MUR = { fill:'#efe2c8' }, TOIT = { fill:'#b9674a' }, PORTE = { fill:'#6d4a
   V.rect(pG, 0, pD, M.porte.hauteur, PORTE);
   V.ligne(0, -2.4, 0, M.mur, { stroke:'#6b6257', 'stroke-width':1, 'stroke-dasharray':'6 4' });   // ligne de O
   el(V.svg, 'circle', { cx:V.X(0), cy:V.Y(-2.4), r:7, fill:'#3e5c76' });
-  V.texte(0.65, -2.55, 'O', { 'font-size':29, 'font-weight':'bold', 'font-style':'italic', fill:'#3e5c76' });
+  V.texte(0.65, -2.55, 'R', { 'font-size':29, 'font-weight':'bold', 'font-style':'italic', fill:'#3e5c76' });
   V.ligne(dG, 0, dG, -2.4, { stroke:COTE, 'stroke-width':0.8, 'stroke-dasharray':'2 2' });
   V.cote(dG, 0, dD, 0, -0.85, M.largeur);
   V.cote(dG, -2.1, 0, -2.1, 0.0001, -dG, 0.52);
@@ -349,7 +350,7 @@ const MUR = { fill:'#efe2c8' }, TOIT = { fill:'#b9674a' }, PORTE = { fill:'#6d4a
   V.fleche(dD + 0.5, ty(aA) + 1.2, 1.1, 0, 'right');
   // rappel : O est 10 m en avant de la façade, c'est-à-dire « vers le bas » de cette vue
   V.ligne(dG - 0.9, ty(aF), dG - 0.9, ty(aF) - 1.6, { stroke:COTE, 'stroke-width':1, 'marker-end':'url(#f-v-planche)' });
-  V.texte(dG - 1.05, ty(aF) - 0.55, 'to O: 10 m', { 'font-size':23, fill:COTE, 'text-anchor':'end' });
+  V.texte(dG - 1.05, ty(aF) - 0.55, 'to R: 10 m', { 'font-size':23, fill:COTE, 'text-anchor':'end' });
   V.point(dG, ty(aF), 'A', -0.45, 0.52);
   V.point(dD, ty(aA), 'B', 0.4, 0.42);
   V.point(dMil, ty(aA), 'E', 0, 0.48);
@@ -449,15 +450,24 @@ for (const [nom, d, a, h] of POINTS) {
   s.position.copy(T(d, a, h)).add(new THREE.Vector3(...decal)); scene.add(s);
 }
 
-// l'observateur en O : un disque au sol, un petit personnage stylisé, et les trois sens
-const disque = new THREE.Mesh(new THREE.CircleGeometry(0.35, 40), new THREE.MeshStandardMaterial({ color:0x2b2a33 }));
+// le point de référence R (disque au sol) et une caméra sur trépied juste au-dessus
+const disque = new THREE.Mesh(new THREE.CircleGeometry(0.35, 40), new THREE.MeshStandardMaterial({ color:0x3e5c76 }));
 disque.rotation.x = -Math.PI / 2; disque.position.y = 0.01; scene.add(disque);
-const matPerso = new THREE.MeshStandardMaterial({ color:0x3e5c76, roughness:0.6 });
-const corpsPerso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 1.38, 20), matPerso);
-corpsPerso.position.y = 0.69; corpsPerso.castShadow = true; scene.add(corpsPerso);
-const tete = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 16), new THREE.MeshStandardMaterial({ color:0xe8c9a8 }));
-tete.position.y = 1.55; tete.castShadow = true; scene.add(tete);
-const eO = etiquette('O', '#2b2a33', 0.7); eO.position.copy(T(-0.7, -0.5, 0.15)); scene.add(eO);
+const HAUT_CAMERA = 1.6;                          // hauteur de la caméra (l'œil) au-dessus de R
+const matTrepied = new THREE.MeshStandardMaterial({ color:0x2b2a33, roughness:0.5, metalness:0.3 });
+for (let k = 0; k < 3; k++) {                     // trois pieds, du sol jusqu'à la tête du trépied
+  const ang = k * 2 * Math.PI / 3 + Math.PI / 6, r = 0.42;
+  const bas = new THREE.Vector3(r * Math.cos(ang), 0, r * Math.sin(ang)), haut = new THREE.Vector3(0, HAUT_CAMERA - 0.14, 0);
+  const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, bas.distanceTo(haut), 10), matTrepied);
+  pied.position.copy(bas).add(haut).multiplyScalar(0.5);
+  pied.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), haut.clone().sub(bas).normalize());
+  pied.castShadow = true; scene.add(pied);
+}
+const boitier = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.22), new THREE.MeshStandardMaterial({ color:0x3e5c76, roughness:0.4 }));
+boitier.position.y = HAUT_CAMERA; boitier.castShadow = true; scene.add(boitier);
+const objectif = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.2, 24), matTrepied);
+objectif.rotation.x = Math.PI / 2; objectif.position.set(0, HAUT_CAMERA, -0.2); scene.add(objectif);   // l'objectif regarde « devant » (z négatif)
+const eR = etiquette('R', '#3e5c76', 0.7); eR.position.copy(T(-0.75, -0.55, 0.15)); scene.add(eR);
 function fleche(dir, longueur, nom) {
   const f = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0.02, 0), longueur, 0x6b6257, 0.45, 0.25);
   scene.add(f);
