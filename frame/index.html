@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  frame/index.html — page « The three.js coordinate system » (site Vanish)
+  Adresse : https://semi-abdelmoula.github.io/frame/
+  BROUILLON (18/12/2026, avec Claude) : page non reliée à l'accueil, non indexée
+  (meta robots noindex), absente de sitemap.xml. Pour la publier : retirer la ligne
+  « noindex », ajouter une ligne dans sitemap.xml et un lien depuis l'accueil.
+  =====================================================================
+  À QUOI ÇA SERT
+    Figure d'ouverture de la série sur les formules de la projection
+    centrale dans three.js. Elle fait découvrir, en quatre étapes :
+      1. les trois axes de three.js (x à droite, y en haut, z vers nous) ;
+      2. l'œil placé à l'origine, qui regarde vers les z négatifs ;
+      3. le tableau (plan de l'image), à la distance f devant l'œil ;
+      4. une maison, ses rayons visuels et son dessin sur le tableau.
+    Le dessin sur le tableau est CALCULÉ avec la formule fondamentale
+    (image = point multiplié par f sur la profondeur), pas dessiné à la main.
+
+  COMMENT L'UTILISER
+    - three.js est pris dans le dossier lib/ du dépôt (version 0.160.0),
+      aucun serveur extérieur (voir lib/README.md).
+    - Pour un essai hors du site, il faut ouvrir la page depuis le dépôt
+      complet (le chemin ../lib/ doit exister).
+    - Réglages faciles : constante F (distance œil-tableau), EYE_H
+      (hauteur de l'œil au-dessus du sol), dimensions de la maison.
+    - Textes visibles en anglais, PROVISOIRES : Sémi rédige en français,
+      Claude traduit.
+  Couleurs : axes aux couleurs habituelles de three.js (x rouge,
+  y vert, z bleu) ; rayons visuels vert foncé ; dessin rouge foncé.
+  three.js version 0.160.0.
+  =====================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The three.js Coordinate System | Vanishing Point</title>
+<style>
+  :root{
+    --papier:#f5f0e6; --encre:#2b2620; --doux:#6b6257;
+    --accent:#8c2f1e; --bouton:#fffaf1; --bord:#d9cfbf;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6efe2;color:#2b2a33;font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.7}
+  header{background:#bcd9e8;padding:2.2rem 1rem;text-align:center}
+  header h1{margin:0;font-size:clamp(1.8rem,5vw,3rem)}
+  header p{margin:.3em 0 0;font-size:.9em}
+  header a{color:#3e5c76}
+  .bande{height:10px;background:linear-gradient(90deg,#c8553d 0 20%,#e3a857 20% 40%,#8a9a5b 40% 60%,#3e5c76 60% 80%,#a23e48 80% 100%)}
+  footer{max-width:760px;margin:0 auto;padding:1.5rem;font-size:.85rem;color:#6b6470;text-align:center}
+  footer .slogan{margin:0 0 .6em;font-size:1.15rem;color:#2b2a33}
+  footer .licence{margin:.8em 0 0;font-size:.8rem}
+  footer a{color:#3e5c76}
+  .figure{max-width:1100px;margin:0 auto;padding:12px}
+  .scene{position:relative;width:100%;aspect-ratio:16/10;min-height:340px;
+         border-radius:10px;overflow:hidden;
+         box-shadow:0 2px 14px rgba(60,40,20,.15)}
+  .scene canvas{display:block;width:100%;height:100%;touch-action:none}
+  .barre{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;align-items:center}
+  .barre button{font:inherit;font-size:15px;padding:7px 13px;border-radius:20px;
+       border:1px solid var(--bord);background:var(--bouton);color:var(--encre);cursor:pointer}
+  .barre button.actif{background:var(--accent);border-color:var(--accent);color:#fff}
+  .barre .sep{flex:1}
+  .legende{font-size:18px;line-height:1.5;min-height:3em;margin:6px 2px 0}
+  @media (max-width:600px){
+    .scene{aspect-ratio:4/5}
+    .barre button{font-size:14px;padding:6px 10px}
+    .legende{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>The three.js Coordinate System</h1>
+  <p><a href="../">&larr; Vanishing Point home</a></p>
+</header>
+<div class="bande"></div>
+<div class="figure">
+  <div class="scene" id="scene"></div>
+
+  <div class="barre" id="etapes">
+    <button data-etape="1">1. The axes</button>
+    <button data-etape="2">2. The eye</button>
+    <button data-etape="3">3. The picture plane</button>
+    <button data-etape="4">4. The drawing</button>
+    <span class="sep"></span>
+    <button id="tour">Turn around</button>
+    <button id="vueInit">Starting view</button>
+  </div>
+  <p class="legende" id="legende"></p>
+</div>
+<div class="bande"></div>
+<footer>
+  <p class="slogan"><em>The precision of geometry, the freedom of painting.</em></p>
+  <a href="../">Vanishing Point home</a> &middot; Sémi Abdelmoula
+  <p class="licence">&copy; 2026 Sémi Abdelmoula. You're welcome to reuse the text and images on this site for non-commercial purposes, as long as you credit the author and link back to semi-abdelmoula.github.io (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).</p>
+</footer>
+
+<script type="module">
+import * as THREE from '../lib/three.module.min.js';
+import { OrbitControls } from '../lib/OrbitControls.js';
+
+/* ---------- Réglages ---------- */
+const F = 2;          // distance de l'œil au tableau
+const EYE_H = 1.6;    // hauteur de l'œil au-dessus du sol (le sol est en y = -EYE_H)
+const TAB_L = 3.2, TAB_H = 2.1;        // largeur et hauteur du tableau
+const MAISON = { x0:-0.6, x1:2.4, z0:-6, z1:-9, mur:2.3, faite:3.6 }; // hauteurs depuis le sol
+
+const C = { x:0xc8372d, y:0x3f8f3a, z:0x2f63b8, regard:0x1f5a32,
+            rayon:0x1f5a32, dessin:0x8c1d12, sol:0xe9e1d2 };
+
+const LEGENDES = {
+  1: "In three.js, x points to the right, y points up, and z points toward you, the person looking at the screen. Drag the figure with your mouse or finger to turn it.",
+  2: "The eye sits at the origin. It looks straight ahead, which means toward negative z (dark green arrow).",
+  3: "The picture plane stands upright at a distance f in front of the eye: it's the plane z = −f.",
+  4: "Every point of the house sends a ray to the eye. Where that ray goes through the picture plane, you get the drawing of the point."
+};
+
+/* ---------- Moteur ---------- */
+const hote = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+hote.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3eee4);
+scene.fog = new THREE.Fog(0xf3eee4, 22, 45);
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+const VUE_DEPART = { pos:new THREE.Vector3(4.6, 3.2, 6.8), cible:new THREE.Vector3(0.7, -0.2, -3.2) };
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 3; controls.maxDistance = 30;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotateSpeed = 1.2;
+
+scene.add(new THREE.HemisphereLight(0xfff8ec, 0xb8a993, 1.1));
+const soleil = new THREE.DirectionalLight(0xffffff, 1.6);
+soleil.position.set(6, 10, 4);
+soleil.castShadow = true;
+soleil.shadow.mapSize.set(2048, 2048);
+Object.assign(soleil.shadow.camera, { left:-12, right:12, top:12, bottom:-12, near:1, far:40 });
+scene.add(soleil);
+
+/* ---------- Outils ---------- */
+function etiquette(texte, couleur = '#2b2620', taille = 0.42, italique = true) {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  const px = 96;
+  const police = `${italique ? 'italic ' : ''}${px}px Georgia, serif`;
+  ctx.font = police;
+  const w = Math.ceil(ctx.measureText(texte).width) + 40;
+  c.width = w; c.height = px * 1.4;
+  ctx.font = police;
+  ctx.fillStyle = 'rgba(255,250,241,0.85)';
+  const r = 26; ctx.beginPath(); ctx.roundRect(4, 8, w - 8, c.height - 16, r); ctx.fill();
+  ctx.fillStyle = couleur; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  ctx.fillText(texte, w / 2, c.height / 2 + 4);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const mat = new THREE.SpriteMaterial({ map:tex, transparent:true, depthTest:false });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(taille * w / c.height, taille, 1);
+  s.renderOrder = 10;
+  return s;
+}
+
+function fleche(dir, longueur, couleur, rayon = 0.035) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color:couleur, roughness:0.45, metalness:0.05 });
+  const lc = longueur - rayon * 7;
+  const tige = new THREE.Mesh(new THREE.CylinderGeometry(rayon, rayon, lc, 20), mat);
+  tige.position.y = lc / 2;
+  const pointe = new THREE.Mesh(new THREE.ConeGeometry(rayon * 3, rayon * 7, 24), mat);
+  pointe.position.y = lc + rayon * 3.5;
+  g.add(tige, pointe);
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
+function pointille(a, b, couleur, tiret = 0.12, opacite = 0.7) {
+  const geo = new THREE.BufferGeometry().setFromPoints([a, b]);
+  const l = new THREE.Line(geo, new THREE.LineDashedMaterial({
+    color:couleur, dashSize:tiret, gapSize:tiret * 0.8, transparent:true, opacity:opacite }));
+  l.computeLineDistances();
+  return l;
+}
+
+/* Projection centrale : œil à l'origine, tableau z = -F.
+   Image de P : on multiplie P par F sur la profondeur (-P.z). */
+function projete(P) {
+  const k = F / (-P.z);
+  return new THREE.Vector3(P.x * k, P.y * k, -F);
+}
+
+/* ---------- Sol ---------- */
+const decor = new THREE.Group();
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({ color:C.sol, roughness:1 }));
+sol.rotation.x = -Math.PI / 2; sol.position.y = -EYE_H; sol.receiveShadow = true;
+const grille = new THREE.GridHelper(40, 40, 0xcfc3ae, 0xddd3c2);
+grille.position.y = -EYE_H + 0.002;
+decor.add(sol, grille);
+scene.add(decor);
+
+/* ---------- Étape 1 : les axes ---------- */
+const etape1 = new THREE.Group();
+const L = 2.4;
+etape1.add(fleche(new THREE.Vector3(1,0,0), L, C.x));
+etape1.add(fleche(new THREE.Vector3(0,1,0), L, C.y));
+etape1.add(fleche(new THREE.Vector3(0,0,1), L, C.z));
+const ex = etiquette('x', '#c8372d', 0.5); ex.position.set(L + 0.3, 0, 0);
+const ey = etiquette('y', '#3f8f3a', 0.5); ey.position.set(0, L + 0.3, 0);
+const ez = etiquette('z', '#2f63b8', 0.5); ez.position.set(0, 0, L + 0.3);
+const eo = etiquette('O', '#2b2620', 0.4); eo.position.set(-0.25, -0.25, 0.2);
+etape1.add(ex, ey, ez, eo);
+// prolongements en pointillés (côtés négatifs)
+etape1.add(pointille(new THREE.Vector3(0,0,0), new THREE.Vector3(-2,0,0), C.x, 0.1, 0.45));
+etape1.add(pointille(new THREE.Vector3(0,0,0), new THREE.Vector3(0,-EYE_H,0), C.y, 0.1, 0.45));
+etape1.add(pointille(new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,-11), C.z, 0.15, 0.45));
+scene.add(etape1);
+
+/* ---------- Étape 2 : l'œil et le regard ---------- */
+const etape2 = new THREE.Group();
+const oeil = new THREE.Group();
+const blanc = new THREE.Mesh(new THREE.SphereGeometry(0.2, 40, 30),
+  new THREE.MeshStandardMaterial({ color:0xfdfbf6, roughness:0.25 }));
+const iris = new THREE.Mesh(new THREE.SphereGeometry(0.105, 32, 20, 0, Math.PI*2, 0, Math.PI*0.35),
+  new THREE.MeshStandardMaterial({ color:0x4b6e8f, roughness:0.4 }));
+iris.rotation.x = -Math.PI / 2; iris.scale.setScalar(1.92);
+const pupille = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 16, 0, Math.PI*2, 0, Math.PI*0.17),
+  new THREE.MeshStandardMaterial({ color:0x111111, roughness:0.2 }));
+pupille.rotation.x = -Math.PI / 2; pupille.scale.setScalar(1.93);
+oeil.add(blanc, iris, pupille);
+blanc.castShadow = true;
+etape2.add(oeil);
+const regard = fleche(new THREE.Vector3(0,0,-1), 1.5, C.regard, 0.03);
+regard.position.z = -0.2;
+etape2.add(regard);
+const eRegard = etiquette('line of sight: toward −z', '#1f5a32', 0.3, false);
+eRegard.position.set(0.15, 0.32, -1.25);
+const eOeil = etiquette('eye', '#2b2620', 0.3, false);
+eOeil.position.set(-0.55, 0.28, 0.1);
+etape2.add(eRegard, eOeil);
+etape2.add(pointille(new THREE.Vector3(0,-0.2,0), new THREE.Vector3(0,-EYE_H,0), 0x6b6257, 0.08, 0.6));
+scene.add(etape2);
+
+/* ---------- Étape 3 : le tableau ---------- */
+const etape3 = new THREE.Group();
+const vitre = new THREE.Mesh(new THREE.PlaneGeometry(TAB_L, TAB_H),
+  new THREE.MeshStandardMaterial({ color:0xdfeaf2, transparent:true, opacity:0.35,
+    roughness:0.1, side:THREE.DoubleSide, depthWrite:false }));
+vitre.position.z = -F;
+const cadreGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(TAB_L, TAB_H, 0.03));
+const cadre = new THREE.LineSegments(cadreGeo, new THREE.LineBasicMaterial({ color:0x5a4a38 }));
+cadre.position.z = -F;
+etape3.add(vitre, cadre);
+// pieds du chevalet, pour ancrer le tableau au sol
+const pied = new THREE.MeshStandardMaterial({ color:0x7a5a3a, roughness:0.8 });
+for (const sx of [-1, 1]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, EYE_H - TAB_H/2, 0.05), pied);
+  m.position.set(sx * (TAB_L/2 - 0.15), -TAB_H/2 - (EYE_H - TAB_H/2)/2, -F);
+  m.castShadow = true; etape3.add(m);
+}
+const eTab = etiquette('picture plane: z = −f', '#5a4a38', 0.3, false);
+eTab.position.set(-TAB_L/2 - 0.2, TAB_H/2 + 0.3, -F);
+etape3.add(eTab);
+// la distance f, cotée sous l'axe du regard
+const cote = new THREE.Group();
+cote.add(pointille(new THREE.Vector3(0,-0.75,0), new THREE.Vector3(0,-0.75,-F), 0x2b2620, 0.07, 0.9));
+const eF = etiquette('f', '#2b2620', 0.38); eF.position.set(0, -0.98, -F/2);
+cote.add(eF);
+etape3.add(cote);
+scene.add(etape3);
+
+/* ---------- Étape 4 : la maison, les rayons, le dessin ---------- */
+const etape4 = new THREE.Group();
+const yS = -EYE_H;
+const { x0, x1, z0, z1, mur, faite } = MAISON;
+const xm = (x0 + x1) / 2;
+// sommets de la maison
+const S = {
+  a:[x0,yS,z0], b:[x1,yS,z0], c:[x1,yS,z1], d:[x0,yS,z1],
+  A:[x0,yS+mur,z0], B:[x1,yS+mur,z0], Cc:[x1,yS+mur,z1], D:[x0,yS+mur,z1],
+  P:[xm,yS+faite,z0], Q:[xm,yS+faite,z1]
+};
+const V = Object.fromEntries(Object.entries(S).map(([k,v]) => [k, new THREE.Vector3(...v)]));
+// volume (murs + toit)
+const corps = new THREE.Mesh(new THREE.BoxGeometry(x1-x0, mur, z0-z1),
+  new THREE.MeshStandardMaterial({ color:0xe8d9bd, roughness:0.9 }));
+corps.position.set(xm, yS + mur/2, (z0+z1)/2);
+corps.castShadow = corps.receiveShadow = true;
+const toitGeo = new THREE.BufferGeometry();
+const tv = [V.A,V.B,V.P, V.D,V.Q,V.Cc, V.A,V.P,V.Q, V.A,V.Q,V.D, V.B,V.Cc,V.Q, V.B,V.Q,V.P];
+toitGeo.setFromPoints(tv); toitGeo.computeVertexNormals();
+const toit = new THREE.Mesh(toitGeo, new THREE.MeshStandardMaterial({
+  color:0xa4553a, roughness:0.8, side:THREE.DoubleSide }));
+toit.castShadow = true;
+etape4.add(corps, toit);
+// arêtes de la maison
+const aretes = [['a','b'],['b','c'],['c','d'],['d','a'],['A','B'],['B','Cc'],['Cc','D'],['D','A'],
+  ['a','A'],['b','B'],['c','Cc'],['d','D'],['A','P'],['B','P'],['D','Q'],['Cc','Q'],['P','Q']];
+const segM = [];
+for (const [u,w] of aretes) segM.push(V[u], V[w]);
+etape4.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segM),
+  new THREE.LineBasicMaterial({ color:0x5b4632 })));
+// dessin sur le tableau (calculé)
+const segI = segM.map(projete);
+segI.forEach(p => p.z += 0.004);   // juste devant la vitre, côté œil
+const dessin = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segI),
+  new THREE.LineBasicMaterial({ color:C.dessin }));
+etape4.add(dessin);
+// rayons visuels vers les sommets les plus parlants
+const rayonsMat = new THREE.LineBasicMaterial({ color:C.rayon, transparent:true, opacity:0.55 });
+const choisis = ['a','b','A','B','P','Q','Cc'];
+const ptsR = []; for (const k of choisis) ptsR.push(new THREE.Vector3(0,0,0), V[k]);
+etape4.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ptsR), rayonsMat));
+// points : sommet M (faîte avant) et son image m
+const gM = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14),
+  new THREE.MeshStandardMaterial({ color:0x2b2620 }));
+gM.position.copy(V.P);
+const gm = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 14),
+  new THREE.MeshStandardMaterial({ color:C.dessin }));
+gm.position.copy(projete(V.P));
+const eM = etiquette('M', '#2b2620', 0.38); eM.position.copy(V.P).add(new THREE.Vector3(0.05, 0.4, 0));
+const em = etiquette('m', '#8c1d12', 0.32); em.position.copy(projete(V.P)).add(new THREE.Vector3(0.0, 0.26, 0.05));
+etape4.add(gM, gm, eM, em);
+scene.add(etape4);
+
+/* ---------- Étapes : apparition en fondu ---------- */
+const groupes = { 1:etape1, 2:etape2, 3:etape3, 4:etape4 };
+for (const g of Object.values(groupes)) g.traverse(o => {
+  if (o.material) {
+    o.material.transparent = true;
+    o.userData.opaciteMax = o.material.opacity;
+  }
+});
+function opacite(g, t) {
+  g.visible = t > 0.001;
+  g.traverse(o => { if (o.material) o.material.opacity = o.userData.opaciteMax * t; });
+}
+const etat = { 1:0, 2:0, 3:0, 4:0 }, but = { 1:0, 2:0, 3:0, 4:0 };
+let etapeCourante = 1;
+function allerA(n) {
+  etapeCourante = n;
+  for (let i = 1; i <= 4; i++) but[i] = i <= n ? 1 : 0;
+  document.querySelectorAll('#etapes [data-etape]').forEach(b =>
+    b.classList.toggle('actif', +b.dataset.etape === n));
+  document.getElementById('legende').textContent = LEGENDES[n];
+}
+document.querySelectorAll('#etapes [data-etape]').forEach(b =>
+  b.addEventListener('click', () => allerA(+b.dataset.etape)));
+
+const bTour = document.getElementById('tour');
+bTour.addEventListener('click', () => {
+  controls.autoRotate = !controls.autoRotate;
+  bTour.classList.toggle('actif', controls.autoRotate);
+});
+/* Vue de départ : par-dessus l'épaule de l'œil ; plus proche sur un écran étroit (téléphone). */
+function vueDepart() {
+  const etroit = hote.clientWidth / hote.clientHeight < 1;
+  const cible = etroit ? new THREE.Vector3(0.5, -0.3, -2.4) : VUE_DEPART.cible;
+  const dir = VUE_DEPART.pos.clone().sub(VUE_DEPART.cible).multiplyScalar(etroit ? 1.05 : 1);
+  camera.position.copy(cible).add(dir);
+  controls.target.copy(cible);
+}
+document.getElementById('vueInit').addEventListener('click', () => {
+  vueDepart(); controls.autoRotate = false; bTour.classList.remove('actif');
+});
+
+/* ---------- Taille et boucle ---------- */
+function ajuster() {
+  const w = hote.clientWidth, h = hote.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w / h < 1 ? 50 : 40;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(ajuster).observe(hote);
+ajuster();
+vueDepart();
+
+const horloge = new THREE.Clock();
+function boucle() {
+  const dt = Math.min(horloge.getDelta(), 0.05);
+  for (let i = 1; i <= 4; i++) {
+    etat[i] += Math.sign(but[i] - etat[i]) * Math.min(Math.abs(but[i] - etat[i]), dt * 2.5);
+    opacite(groupes[i], etat[i]);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(boucle);
+allerA(1);
+window.__allerA = allerA; // pour les essais
+</script>
+</body>
+</html>
