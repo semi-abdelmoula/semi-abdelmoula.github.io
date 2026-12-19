@@ -173,6 +173,80 @@
   <button id="bMoins" aria-label="Zoom out">&minus;</button>
 </div>
 <p class="note">Drag to turn the view. To zoom: the + and &minus; buttons, Ctrl + mouse wheel, or pinch with two fingers. On a touch screen, tap &ldquo;Explore in 3D&rdquo; first, and &ldquo;Done&rdquo; to scroll again.</p>
+
+<!--
+  ============================================================
+  REPLI DE LA SCÈNE 3D (19/12/2026, avec Claude) — même principe que la page church/
+  Si la scène three.js ne fonctionne plus, le lecteur voit 14 vues fixes de la scène :
+  en folioscope (curseur), ou en planche (sans JavaScript, ou à l'impression).
+  IMAGES (dossier images/, JPEG 2000 × 1252) : le tour tous les 30° autour du centre de la
+  scène (d = 2, a = 8, h = 2), à 28 m, regard plongeant de 39° ; 0° = derrière R, regard
+  « devant » ; flèches (Directions) et cotes (Distances) affichées. Plus : depart.jpg (bouton
+  « Starting view ») et dessus.jpg (bouton « View from above »).
+  La scène écrit data-pret="1" sur #scene quand elle tourne ; sinon, au bout de 20 s ou si
+  WebGL manque, on cache la scène et ses boutons, et on montre le folioscope.
+  ============================================================
+-->
+<section id="mz-repli" aria-label="Fixed views of the 3D scene">
+<div class="mz-folio" hidden>
+ <p class="note">The 3D scene can’t run in this browser. Here are fixed views of it: move the slider to walk around the house.</p>
+ <figure class="mz-folio-vue"><img alt=""><figcaption></figcaption></figure>
+ <div class="mz-folio-barre"><button type="button" data-pas="-1">← Previous</button><input type="range" min="0" value="0" step="1" aria-label="View"><button type="button" data-pas="1">Next →</button></div>
+</div>
+<div class="mz-planche">
+ <p class="mz-planche-titre">Fixed views of the 3D scene: a walk around every 30°, then the starting view and the view from above.</p>
+ <figure><img src="images/tour-000.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 0° around them."><figcaption>Around: 0° (behind the camera R, looking ahead at the house) · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-030.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 30° around them."><figcaption>Around: 30° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-060.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 60° around them."><figcaption>Around: 60° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-090.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 90° around them."><figcaption>Around: 90° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-120.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 120° around them."><figcaption>Around: 120° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-150.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 150° around them."><figcaption>Around: 150° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-180.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 180° around them."><figcaption>Around: 180° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-210.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 210° around them."><figcaption>Around: 210° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-240.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 240° around them."><figcaption>Around: 240° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-270.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 270° around them."><figcaption>Around: 270° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-300.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 300° around them."><figcaption>Around: 300° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/tour-330.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene: the camera R on its tripod and the house, seen after turning 330° around them."><figcaption>Around: 330° to the right · looking down 39°</figcaption></figure>
+ <figure><img src="images/depart.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene from the starting view: the camera R, the arrows i, j, k and the house."><figcaption>Starting view (the “Starting view” button)</figcaption></figure>
+ <figure><img src="images/dessus.jpg" width="2000" height="1252" loading="lazy" alt="The 3D scene seen from above, almost a plan: R, the house and its corners."><figcaption>View from above (the “View from above” button)</figcaption></figure>
+</div>
+</section>
+<style>
+#mz-repli img{width:100%;height:auto;display:block;border-radius:6px;background:#efe9df}
+#mz-repli figure{margin:0}
+#mz-repli figcaption{font-size:15px;color:#555;margin:6px 0 0;text-align:center}
+.mz-planche{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:16px 0}
+.mz-planche-titre{grid-column:1/-1;margin:0}
+.mz-js .mz-planche{display:none}
+html:not(.mz-js) #scene, html:not(.mz-js) #boutons3d{display:none}
+.mz-folio-barre{display:flex;align-items:center;gap:10px;margin:10px 0}
+.mz-folio-barre input{flex:1;min-height:44px}
+.mz-folio-barre button{min-height:44px}
+@media print{#scene,#boutons3d,.mz-folio{display:none!important} .mz-planche{display:grid!important;grid-template-columns:repeat(2,1fr)} #mz-repli figure{break-inside:avoid}}
+</style>
+<script>
+/* Repli de la scène 3D (voir le commentaire ci-dessus). Script classique, sans dépendance. */
+(function () {
+  document.documentElement.classList.add('mz-js');
+  var hote = document.getElementById('scene'), repli = document.getElementById('mz-repli');
+  function webgl() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+  function basculer() {
+    if (hote.dataset.pret === '1' || repli.dataset.actif === '1') return;
+    repli.dataset.actif = '1'; hote.style.display = 'none'; document.getElementById('boutons3d').style.display = 'none';
+    var figs = repli.querySelectorAll('.mz-planche figure'), folio = repli.querySelector('.mz-folio'),
+        img = folio.querySelector('img'), leg = folio.querySelector('figcaption'), cur = folio.querySelector('input');
+    cur.max = figs.length - 1;
+    function montrer(i) { i = (i + figs.length) % figs.length; var s = figs[i].querySelector('img');
+      img.src = s.getAttribute('src'); img.alt = s.alt; leg.textContent = figs[i].querySelector('figcaption').textContent; cur.value = i; }
+    cur.addEventListener('input', function () { montrer(+cur.value); });
+    folio.querySelectorAll('[data-pas]').forEach(function (b) { b.addEventListener('click', function () { montrer(+cur.value + (+b.dataset.pas)); }); });
+    montrer(0); folio.hidden = false;
+  }
+  if (!webgl()) { document.addEventListener('DOMContentLoaded', basculer); } else { setTimeout(basculer, 20000); }
+  window.addEventListener('beforeprint', function () { repli.querySelectorAll('img[loading]').forEach(function (i) { i.loading = 'eager'; }); });
+})();
+</script>
+
 <div class="exo">
   <table class="coords" id="tableau">
     <thead><tr>
@@ -705,6 +779,7 @@ eveiller(false);
 
 window.__essai3d = { camera, controls };   // pour les essais automatiques (sans effet pour le lecteur)
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+hote.dataset.pret = '1';   // signale au script de repli (plus haut) que la scène 3D fonctionne
 
 /* ============================== L'EXERCICE ============================== */
 const corpsTab = document.querySelector('#tableau tbody');

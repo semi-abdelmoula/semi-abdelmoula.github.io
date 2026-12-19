@@ -1,0 +1,21 @@
+DOSSIER 3d/coordinates/images/ : vues fixes de la scène 3D de la maison
+
+À QUOI ÇA SERT
+Si la scène three.js de la page ne fonctionne plus un jour, la page affiche ces
+images à la place : en « folioscope » (un curseur pour faire le tour), et en
+planche quand JavaScript est absent ou quand on imprime la page.
+Rien n'est à régénérer : ces images sont faites une fois pour toutes.
+
+LES IMAGES (JPEG, 2000 × 1252 pixels)
+  tour-000.jpg … tour-330.jpg : le tour tous les 30° autour du centre de la scène
+      (la caméra R et la maison), à 28 m, regard plongeant de 39° ;
+      0° = derrière R, regard « devant » ; l'angle croît vers la droite.
+      Flèches i, j, k (bouton Directions) et cotes (bouton Distances) affichées.
+  depart.jpg : la vue du bouton « Starting view ».
+  dessus.jpg : la vue du bouton « View from above ».
+
+POUR REMPLACER UNE IMAGE
+Garder le même nom de fichier et les mêmes dimensions. Les légendes et les textes
+de remplacement (alt) sont dans 3d/coordinates/index.html, section « mz-repli ».
+
+Fabriquées le 19/12/2026, avec Claude, à partir de la scène elle-même.
