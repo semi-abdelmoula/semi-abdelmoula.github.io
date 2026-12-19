@@ -1,0 +1,21 @@
+DOSSIER church/images/ : vues fixes de la maquette 3D de l'église de Plouër-sur-Rance
+
+À QUOI ÇA SERT
+Si la maquette three.js de la page church/ ne fonctionne plus un jour, la page
+affiche ces images à la place : en « folioscope » (un curseur pour faire le tour),
+et en planche quand JavaScript est absent ou quand on imprime la page.
+Rien n'est à régénérer : ces images sont faites une fois pour toutes.
+
+LES IMAGES (JPEG, 1600 × 891 pixels)
+  tour-000.jpg … tour-330.jpg : le tour de l'église tous les 30°
+      (0° = face à la façade ; l'angle croît quand on va vers la droite de l'église),
+      plongée 20°, distance 92 m, centre de rotation à la croisée, ascenseur 8 m.
+  dessin-2024.jpg    : le point de vue du bouton « 2024 Drawing ».
+  contre-plongee.jpg : la vue du bouton « Looking up » (au pied de la façade).
+  Toutes : soleil du 21 juin à 17 h (heure légale), ombres réglées à 0,6.
+
+POUR REMPLACER UNE IMAGE
+Garder le même nom de fichier et les mêmes dimensions. Les légendes et les textes
+de remplacement (alt) sont dans church/index.html, section « eg-repli ».
+
+Fabriquées le 19/12/2026, avec Claude, à partir de la maquette elle-même.

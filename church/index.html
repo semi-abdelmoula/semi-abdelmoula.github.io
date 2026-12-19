@@ -7,6 +7,8 @@
 
   CONTENU DU DOSSIER church/
   - index.html : cette page (textes en anglais + maquette three.js).
+  - images/ : 14 vues fixes de la maquette (repli si la 3D ne marche plus, impression ;
+    voir le commentaire « REPLI DE LA MAQUETTE 3D » plus bas et images/LISEZ-MOI.txt).
   - eglise-donnees.json : les coordonnées de l'église, COPIE de celles de Hostinger
     (version du 29/11/2026). Le site GitHub ne dépend donc plus de Hostinger.
     Si la maquette change, remplacer ce fichier par la nouvelle version (même nom).
@@ -165,6 +167,89 @@
  <li>Textures: drawn by the program.</li>
 </ul>
 </div>
+
+<!--
+  ============================================================
+  REPLI DE LA MAQUETTE 3D (19/12/2026, avec Claude)
+  À QUOI ÇA SERT
+  Si un jour la maquette three.js ne fonctionne plus (navigateur trop récent ou trop ancien,
+  WebGL absent, three.js introuvable), le lecteur voit quand même l'église :
+    1. la maquette 3D, quand tout marche (cas normal) ;
+    2. sinon, un « folioscope » : un curseur qui fait défiler 14 vues fixes ;
+    3. sans JavaScript, ou à l'impression : la planche de ces 14 vues, en grille.
+  LES IMAGES (dossier church/images/, JPEG 1600 × 891, fabriquées une fois pour toutes)
+    tour-000 à tour-330 : le tour de l'église tous les 30° (0° = face à la façade), plongée 20°,
+                          distance 92 m, centre de rotation à la croisée, ascenseur 8 m ;
+    dessin-2024         : le point de vue du bouton « 2024 Drawing » ;
+    contre-plongee      : la vue du bouton « Looking up » ;
+    soleil du 21 juin à 17 h (heure légale), ombres réglées à 0,6 comme au départ de la page.
+  COMMENT ÇA MARCHE
+    - Le petit script ci-dessous ajoute la classe eg-js à la page : la planche est alors cachée.
+    - La maquette (script module, plus bas) écrit data-pret="1" sur #eglise-plouer dès qu'elle
+      tourne. Si ce n'est pas fait au bout de 20 s, ou si WebGL manque, on cache la maquette
+      et on affiche le folioscope, construit à partir des images de la planche.
+    - Pour changer une image : remplacer le fichier JPEG du même nom (mêmes dimensions).
+  ============================================================
+-->
+<section id="eg-repli" aria-label="Fixed views of the 3D model">
+<div class="eg-folio" hidden>
+ <p class="eg-folio-msg">The 3D model can’t run in this browser. Here are fixed views of it: move the slider to walk around the church.</p>
+ <figure class="eg-folio-vue"><img alt=""><figcaption></figcaption></figure>
+ <div class="eg-folio-barre"><button type="button" data-pas="-1">← Previous</button><input type="range" min="0" value="0" step="1" aria-label="View"><button type="button" data-pas="1">Next →</button></div>
+</div>
+<div class="eg-planche">
+ <p class="eg-planche-titre">Fixed views of the 3D model: a walk around the church every 30°, then two special views.</p>
+ <figure><img src="images/tour-000.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from 0° around, looking east-southeast."><figcaption>Around: 0° · Tilt: −20° (looking east-southeast)</figcaption></figure>
+ <figure><img src="images/tour-030.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from 30° around, looking east-northeast."><figcaption>Around: 30° · Tilt: −20° (looking east-northeast)</figcaption></figure>
+ <figure><img src="images/tour-060.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from 60° around, looking northeast."><figcaption>Around: 60° · Tilt: −20° (looking northeast)</figcaption></figure>
+ <figure><img src="images/tour-090.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from 90° around, looking north-northeast."><figcaption>Around: 90° · Tilt: −20° (looking north-northeast)</figcaption></figure>
+ <figure><img src="images/tour-120.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from 120° around, looking north-northwest."><figcaption>Around: 120° · Tilt: −20° (looking north-northwest)</figcaption></figure>
+ <figure><img src="images/tour-150.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from 150° around, looking northwest."><figcaption>Around: 150° · Tilt: −20° (looking northwest)</figcaption></figure>
+ <figure><img src="images/tour-180.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from -180° around, looking west-northwest."><figcaption>Around: -180° · Tilt: −20° (looking west-northwest)</figcaption></figure>
+ <figure><img src="images/tour-210.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from -150° around, looking west-southwest."><figcaption>Around: -150° · Tilt: −20° (looking west-southwest)</figcaption></figure>
+ <figure><img src="images/tour-240.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from -120° around, looking southwest."><figcaption>Around: -120° · Tilt: −20° (looking southwest)</figcaption></figure>
+ <figure><img src="images/tour-270.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from -90° around, looking south-southwest."><figcaption>Around: -90° · Tilt: −20° (looking south-southwest)</figcaption></figure>
+ <figure><img src="images/tour-300.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from -60° around, looking south-southeast."><figcaption>Around: -60° · Tilt: −20° (looking south-southeast)</figcaption></figure>
+ <figure><img src="images/tour-330.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church of Plouër-sur-Rance, seen from -30° around, looking southeast."><figcaption>Around: -30° · Tilt: −20° (looking southeast)</figcaption></figure>
+ <figure><img src="images/dessin-2024.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church, seen from the viewpoint of my 2024 drawing."><figcaption>Viewpoint of my 2024 drawing</figcaption></figure>
+ <figure><img src="images/contre-plongee.jpg" width="1600" height="891" loading="lazy" alt="The 3D model of the church, seen from the front at eye level, looking up at the bell tower."><figcaption>Looking up at the bell tower, at eye level</figcaption></figure>
+</div>
+</section>
+<style>
+#eg-repli img{width:100%;height:auto;display:block;border-radius:6px;background:#e8e4dc}
+#eg-repli figure{margin:0}
+#eg-repli figcaption{font-size:15px;color:#555;margin:6px 0 0;text-align:center}
+.eg-planche{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:16px 0}
+.eg-planche-titre{grid-column:1/-1;margin:0;font-size:16px}
+.eg-js .eg-planche{display:none}
+html:not(.eg-js) #eglise-plouer{display:none}
+.eg-folio-barre{display:flex;align-items:center;gap:10px;margin:10px 0}
+.eg-folio-barre input{flex:1;min-height:44px;accent-color:#7a3b12}
+.eg-folio-barre button{min-height:44px}
+@media print{#eglise-plouer,.eg-folio{display:none!important} .eg-planche{display:grid!important;grid-template-columns:repeat(2,1fr)} #eg-repli figure{break-inside:avoid}}
+</style>
+<script>
+/* Repli de la maquette (voir le commentaire ci-dessus). Script classique, sans dépendance. */
+(function () {
+  document.documentElement.classList.add('eg-js');
+  var DELAI = 20000, racine = document.getElementById('eglise-plouer'), repli = document.getElementById('eg-repli');
+  function webgl() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+  function basculer() {
+    if (racine.dataset.pret === '1' || repli.dataset.actif === '1') return;
+    repli.dataset.actif = '1'; racine.style.display = 'none';
+    var figs = repli.querySelectorAll('.eg-planche figure'), folio = repli.querySelector('.eg-folio'),
+        img = folio.querySelector('img'), leg = folio.querySelector('figcaption'), cur = folio.querySelector('input');
+    cur.max = figs.length - 1;
+    function montrer(i) { i = (i + figs.length) % figs.length; var s = figs[i].querySelector('img');
+      img.src = s.getAttribute('src'); img.alt = s.alt; leg.textContent = figs[i].querySelector('figcaption').textContent; cur.value = i; }
+    cur.addEventListener('input', function () { montrer(+cur.value); });
+    folio.querySelectorAll('[data-pas]').forEach(function (b) { b.addEventListener('click', function () { montrer(+cur.value + (+b.dataset.pas)); }); });
+    montrer(0); folio.hidden = false;
+  }
+  if (!webgl()) { document.addEventListener('DOMContentLoaded', basculer); } else { setTimeout(basculer, DELAI); }
+  window.addEventListener('beforeprint', function () { repli.querySelectorAll('img[loading]').forEach(function (i) { i.loading = 'eager'; }); });
+})();
+</script>
 <style>
 #eglise-plouer{--eg-encre:#2b2118;--eg-pale:#6e6254;--eg-trait:#d8d0c4;--eg-brun:#993300;max-width:1000px;margin:0 auto;font-family:inherit;color:var(--eg-encre)}
 #eglise-plouer *{box-sizing:border-box;min-width:0}
@@ -748,6 +833,7 @@ RACINE.querySelectorAll('[data-saison]').forEach(b => b.addEventListener('click'
 const ro = new ResizeObserver(() => { renderer.setSize(fig.clientWidth, fig.clientHeight, false); camera.aspect = fig.clientWidth / fig.clientHeight; fen = mode === 'dessin' ? fenDessin() : mode === 'dessinplus' ? fenAjustee(etat) : fenLibre(fovCourant); appliquer(); dessinerReperes(); });
 ro.observe(fig); renderer.setSize(fig.clientWidth, fig.clientHeight, false); fen = fenLibre(); appliquer(); placerSoleil(+curseur.value);
 renderer.setAnimationLoop(() => { ctl.update(); renderer.render(scene, camera); });
+RACINE.dataset.pret = '1';   // signale au script de repli (plus haut) que la maquette 3D fonctionne
 }
 </script>
 
