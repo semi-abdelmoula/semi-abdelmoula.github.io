@@ -22,6 +22,11 @@ high school students and early college students.
   in Plouër-sur-Rance (Brittany), built with three.js
   (`eglise-donnees.json` holds the coordinates)
 - `outils/`: small scripts used to draw some of the images
+- `3d/coordinates/`: the article "Coordinates of a House". The drawings and the
+  exercise table are written into the page itself, so they show up without
+  JavaScript. `maison-donnees.js` holds the house's measurements (the only place
+  they're written). If you change them, or a drawing in `outils/maison-dessins.js`,
+  run `python outils/graver-maison.py` to redraw them into the page.
 - `sitemap.xml`, `robots.txt`: for search engines
 - `googlec1742474d8a79c71.html`: Google Search Console verification.
   Please don't delete it.

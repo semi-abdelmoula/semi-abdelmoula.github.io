@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- graver-maison.html : page de travail de l'outil outils/graver-maison.py (jamais montrée au lecteur).
+     Elle charge les données et la recette, dessine, et l'outil recopie le résultat dans la page. -->
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex"></head><body>
+<svg id="v-situation" role="img" aria-label="Site plan: where the house stands in relation to the reference point R"></svg>
+<svg id="v-planche" role="img" aria-label="Front, right side and top views of the house, aligned as in a technical drawing"></svg>
+<table id="tableau"><tbody></tbody></table>
+<script src="../3d/coordinates/maison-donnees.js"></script>
+<script src="maison-dessins.js"></script>
+<script>dessinerMaison(); document.body.dataset.fini = '1';</script>
+</body></html>
