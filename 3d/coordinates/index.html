@@ -405,8 +405,11 @@ import { GLTFLoader } from '../../lib/GLTFLoader.js';
 const MV = window.MAISON_VANISH;
 const { M, POINTS, dG, dD, dMil, aF, aA, pG, pD, fF, fA, fB, fH } = MV;
 /* ============================== LA SCÈNE 3D ============================== */
-/* Traduction humain → three.js :  x = droite,  y = haut,  z = − avant  */
-const T = (d, a, h) => new THREE.Vector3(d, h, -a);
+/* Traduction de notre repère (R ; i, j, k) : x droite, y devant, z haut
+   vers celui de three.js (R ; I, J, K) : X droite, Y haut, Z arrière.
+   X = x, Y = z, Z = −y  (expliqué dans l'article 1.2, 3d/threejs-coordinates/).
+   Attention : dans three.js, .x .y .z désignent X, Y, Z (le .y est la hauteur). */
+const T = (x, y, z) => new THREE.Vector3(x, z, -y);
 
 const hote = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ antialias:true });
