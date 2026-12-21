@@ -172,7 +172,7 @@
   <button id="bPlus" aria-label="Zoom in">+</button>
   <button id="bMoins" aria-label="Zoom out">&minus;</button>
 </div>
-<p class="note">Drag to turn the view. To zoom: the + and &minus; buttons, Ctrl + mouse wheel, or pinch with two fingers. On a touch screen, tap &ldquo;Explore in 3D&rdquo; first, and &ldquo;Done&rdquo; to scroll again.</p>
+<p class="note note-3d">Drag to turn the view. To zoom: the + and &minus; buttons, Ctrl + mouse wheel, or pinch with two fingers. On a touch screen, tap &ldquo;Explore in 3D&rdquo; first, and &ldquo;Done&rdquo; to scroll again.</p>
 
 <!--
   ============================================================
@@ -185,6 +185,8 @@
   « Starting view ») et dessus.jpg (bouton « View from above »).
   La scène écrit data-pret="1" sur #scene quand elle tourne ; sinon, au bout de 20 s ou si
   WebGL manque, on cache la scène et ses boutons, et on montre le folioscope.
+  21/12/2026 : le code de la page est en deux blocs (voir plus bas). Les dessins SVG et
+  l'exercice (BLOC 1) ne dépendent plus de three.js : ils restent si la 3D tombe.
   ============================================================
 -->
 <section id="mz-repli" aria-label="Fixed views of the 3D scene">
@@ -218,7 +220,7 @@
 .mz-planche{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:16px 0}
 .mz-planche-titre{grid-column:1/-1;margin:0}
 .mz-js .mz-planche{display:none}
-html:not(.mz-js) #scene, html:not(.mz-js) #boutons3d{display:none}
+html:not(.mz-js) #scene, html:not(.mz-js) #boutons3d, html:not(.mz-js) .note-3d{display:none}
 .mz-folio-barre{display:flex;align-items:center;gap:10px;margin:10px 0}
 .mz-folio-barre input{flex:1;min-height:44px}
 .mz-folio-barre button{min-height:44px}
@@ -233,6 +235,8 @@ html:not(.mz-js) #scene, html:not(.mz-js) #boutons3d{display:none}
   function basculer() {
     if (hote.dataset.pret === '1' || repli.dataset.actif === '1') return;
     repli.dataset.actif = '1'; hote.style.display = 'none'; document.getElementById('boutons3d').style.display = 'none';
+    document.querySelectorAll('.note-3d').forEach(function (n) { n.hidden = true; });   // ces consignes parlent de la 3D
+    document.querySelectorAll('.note-sans-3d').forEach(function (n) { n.hidden = false; });
     var figs = repli.querySelectorAll('.mz-planche figure'), folio = repli.querySelector('.mz-folio'),
         img = folio.querySelector('img'), leg = folio.querySelector('figcaption'), cur = folio.querySelector('input');
     cur.max = figs.length - 1;
@@ -263,7 +267,8 @@ html:not(.mz-js) #scene, html:not(.mz-js) #boutons3d{display:none}
   <button class="principal" id="verifier">Check my points</button>
   <button id="effacer">Start over</button>
 </div>
-<p class="note">A green ball sits on the house: your point is right. A red ball shows where your point actually is.</p>
+<p class="note note-3d">A green ball sits on the house: your point is right. A red ball shows where your point actually is.</p>
+<p class="note note-sans-3d" hidden>Each line of the table tells you &ldquo;Right!&rdquo; or &ldquo;Not yet.&rdquo;</p>
 
 <div class="texte"><b>Coming next: the same house in three.js.</b> This part is in progress.</div>
 <nav class="navigation-article">
@@ -280,10 +285,24 @@ html:not(.mz-js) #scene, html:not(.mz-js) #boutons3d{display:none}
   <p class="licence">&copy; 2026 Sémi Abdelmoula. You're welcome to reuse the text and images on this site for non-commercial purposes, as long as you credit the author and link back to semi-abdelmoula.github.io (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).</p>
 </footer>
 
-<script type="module">
-import * as THREE from '../../lib/three.module.min.js';
-import { OrbitControls } from '../../lib/OrbitControls.js';
-import { GLTFLoader } from '../../lib/GLTFLoader.js';
+<script>
+/* =====================================================================================
+   BLOC 1 : LA MAISON, LES TROIS VUES ET L'EXERCICE (21/12/2026, avec Claude)
+   À quoi ça sert : tout ce qui, sur cette page, n'a PAS besoin de three.js :
+     - les cotes de la maison et les points A à G de l'exercice (une seule source) ;
+     - le plan de situation et la planche des trois vues (dessins SVG) ;
+     - le tableau de l'exercice et sa vérification (« Right! » / « Not yet »).
+   Pourquoi un bloc à part : si three.js ne se charge plus un jour, seul le BLOC 2
+   (la scène 3D, plus bas) s'arrête ; les dessins et l'exercice continuent de marcher.
+   Ce bloc est un script ordinaire, sans aucune dépendance.
+   Comment il parle au BLOC 2 :
+     - il range les cotes et les points dans window.MAISON_VANISH ;
+     - au clic sur « Check my points », il envoie l'événement « maison-verifier »
+       (liste des boules à poser, vertes ou rouges) ; au clic sur « Start over »,
+       l'événement « maison-effacer ». Si la 3D est absente, personne ne les écoute.
+   ===================================================================================== */
+(function () {
+'use strict';
 
 /* ======================= LA MAISON (toutes les cotes, en mètres) =======================
    Repère « humain » : d = droite (+) / gauche (−), a = avant (+) / arrière (−), h = haut.
@@ -507,6 +526,80 @@ const MUR = { fill:'#efe2c8' }, TOIT = { fill:'#b9674a' }, PORTE = { fill:'#6d4a
   V.texte(dMil, ty(aA) + 2.15, 'TOP VIEW', { 'font-size':22, 'letter-spacing':'1.5', fill:'#5a4a38' });
 }
 
+/* Ce que le BLOC 2 (scène 3D) reprend d'ici : les cotes et les points, rien d'autre. */
+window.MAISON_VANISH = { M, POINTS, dG, dD, dMil, aF, aA, pG, pD, fF, fA, fB, fH, dernieres:null };
+
+/* ============================== L'EXERCICE ============================== */
+const corpsTab = document.querySelector('#tableau tbody');
+for (const [nom, d, a, h, indice] of POINTS) {
+  const tr = document.createElement('tr'); tr.dataset.nom = nom;
+  const exemple = indice === null;
+  if (exemple) tr.className = 'exemple';
+  tr.innerHTML = `<td class="pt">${nom}</td>` +
+    [d, a, h].map((v, i) => `<td><input inputmode="decimal" aria-label="${nom} ${['left/right','back/ahead','down/up'][i]}"${exemple ? ` value="${fmt(v)}" readonly` : ''}></td>`).join('') +
+    `<td class="etat">${exemple ? '<span class="ok">Example</span>' : `<button class="indice" type="button">Hint</button>`}</td>`;
+  corpsTab.appendChild(tr);
+  if (!exemple) {
+    const tri = document.createElement('tr'); tri.className = 'ligne-indice'; tri.hidden = true;
+    tri.innerHTML = `<td colspan="5">${indice}</td>`;
+    corpsTab.appendChild(tri);
+    tr.querySelector('.indice').addEventListener('click', () => { tri.hidden = !tri.hidden; });
+  }
+}
+function lire(v) { const s = v.trim().replace(',', '.').replace('−', '-'); return s === '' ? null : Number(s); }
+
+document.getElementById('verifier').addEventListener('click', () => {
+  const boules = [];                       // pour la scène 3D : où poser une boule, verte (juste) ou rouge
+  for (const [nom, d, a, h, indice] of POINTS) {
+    const tr = corpsTab.querySelector(`tr[data-nom="${nom}"]`);
+    const vals = [...tr.querySelectorAll('input')].map(i => lire(i.value));
+    const etat = tr.querySelector('.etat');
+    if (indice === null) { boules.push({ d, a, h, juste:true }); continue; }   // l'exemple A
+    if (vals.some(v => v === null || Number.isNaN(v))) {
+      etat.querySelector('.msg')?.remove();
+      continue;
+    }
+    const juste = Math.abs(vals[0] - d) < 0.01 && Math.abs(vals[1] - a) < 0.01 && Math.abs(vals[2] - h) < 0.01;
+    boules.push({ d:vals[0], a:vals[1], h:vals[2], juste });
+    etat.querySelector('.msg')?.remove();
+    const s = document.createElement('div'); s.className = 'msg ' + (juste ? 'ok' : 'ko');
+    s.textContent = juste ? 'Right!' : 'Not yet';
+    etat.prepend(s);
+  }
+  // On prévient la scène 3D (si elle tourne). Sans elle, il ne se passe rien de plus.
+  window.MAISON_VANISH.dernieres = boules;
+  document.dispatchEvent(new CustomEvent('maison-verifier', { detail:boules }));
+});
+document.getElementById('effacer').addEventListener('click', () => {
+  corpsTab.querySelectorAll('tr:not(.exemple) input').forEach(i => i.value = '');
+  corpsTab.querySelectorAll('.msg').forEach(m => m.remove());
+  window.MAISON_VANISH.dernieres = null;
+  document.dispatchEvent(new CustomEvent('maison-effacer'));
+});
+window.__remplir = () => { // pour les essais : remplit toutes les bonnes réponses sauf une erreur sur G
+  for (const [nom, d, a, h] of POINTS) {
+    const ins = corpsTab.querySelectorAll(`tr[data-nom="${nom}"] input`);
+    [d, a, h].forEach((v, i) => ins[i].value = fmt(v));
+  }
+  corpsTab.querySelectorAll('tr[data-nom="G"] input')[1].value = '2.4';
+};
+})();
+</script>
+
+<script type="module">
+/* =====================================================================================
+   BLOC 2 : LA SCÈNE 3D (three.js)
+   Elle reprend les cotes et les points du BLOC 1 (window.MAISON_VANISH) : on ne les écrit
+   qu'une fois. Si ce bloc échoue (three.js absent, WebGL absent), le BLOC 1 n'est pas
+   touché, et le script de repli (plus haut) montre les vues fixes de la scène.
+   three.js est rangé dans le dépôt (lib/), sans serveur extérieur.
+   ===================================================================================== */
+import * as THREE from '../../lib/three.module.min.js';
+import { OrbitControls } from '../../lib/OrbitControls.js';
+import { GLTFLoader } from '../../lib/GLTFLoader.js';
+
+const MV = window.MAISON_VANISH;
+const { M, POINTS, dG, dD, dMil, aF, aA, pG, pD, fF, fA, fB, fH } = MV;
 /* ============================== LA SCÈNE 3D ============================== */
 /* Traduction humain → three.js :  x = droite,  y = haut,  z = − avant  */
 const T = (d, a, h) => new THREE.Vector3(d, h, -a);
@@ -707,6 +800,14 @@ const groupeVerif = new THREE.Group(); scene.add(groupeVerif);
 const geoBoule = new THREE.SphereGeometry(0.22, 24, 16);
 const matVert = new THREE.MeshStandardMaterial({ color:0x2e7d32, emissive:0x0d3b10 });
 const matRouge = new THREE.MeshStandardMaterial({ color:0xc62828, emissive:0x3b0d0d });
+/* Les boules sont posées quand le BLOC 1 annonce une vérification ; « Start over » les retire. */
+function poserBoules(boules) {
+  groupeVerif.clear();
+  for (const b of boules) { const m = new THREE.Mesh(geoBoule, b.juste ? matVert : matRouge); m.position.copy(T(b.d, b.a, b.h)); groupeVerif.add(m); }
+}
+document.addEventListener('maison-verifier', e => poserBoules(e.detail));
+document.addEventListener('maison-effacer', () => groupeVerif.clear());
+if (MV.dernieres) poserBoules(MV.dernieres);   // le lecteur a vérifié avant que la scène soit prête
 
 // cadrage
 const VUE = { pos:T(13, -5, 15), cible:T(1.5, 8, 1) };   // vue plongeante, pour lire les cotes au sol
@@ -780,58 +881,6 @@ eveiller(false);
 window.__essai3d = { camera, controls };   // pour les essais automatiques (sans effet pour le lecteur)
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
 hote.dataset.pret = '1';   // signale au script de repli (plus haut) que la scène 3D fonctionne
-
-/* ============================== L'EXERCICE ============================== */
-const corpsTab = document.querySelector('#tableau tbody');
-for (const [nom, d, a, h, indice] of POINTS) {
-  const tr = document.createElement('tr'); tr.dataset.nom = nom;
-  const exemple = indice === null;
-  if (exemple) tr.className = 'exemple';
-  tr.innerHTML = `<td class="pt">${nom}</td>` +
-    [d, a, h].map((v, i) => `<td><input inputmode="decimal" aria-label="${nom} ${['left/right','back/ahead','down/up'][i]}"${exemple ? ` value="${fmt(v)}" readonly` : ''}></td>`).join('') +
-    `<td class="etat">${exemple ? '<span class="ok">Example</span>' : `<button class="indice" type="button">Hint</button>`}</td>`;
-  corpsTab.appendChild(tr);
-  if (!exemple) {
-    const tri = document.createElement('tr'); tri.className = 'ligne-indice'; tri.hidden = true;
-    tri.innerHTML = `<td colspan="5">${indice}</td>`;
-    corpsTab.appendChild(tri);
-    tr.querySelector('.indice').addEventListener('click', () => { tri.hidden = !tri.hidden; });
-  }
-}
-function lire(v) { const s = v.trim().replace(',', '.').replace('−', '-'); return s === '' ? null : Number(s); }
-
-document.getElementById('verifier').addEventListener('click', () => {
-  groupeVerif.clear();
-  for (const [nom, d, a, h, indice] of POINTS) {
-    const tr = corpsTab.querySelector(`tr[data-nom="${nom}"]`);
-    const vals = [...tr.querySelectorAll('input')].map(i => lire(i.value));
-    const etat = tr.querySelector('.etat');
-    if (indice === null) { const b = new THREE.Mesh(geoBoule, matVert); b.position.copy(T(d, a, h)); groupeVerif.add(b); continue; }
-    if (vals.some(v => v === null || Number.isNaN(v))) {
-      etat.querySelector('.msg')?.remove();
-      continue;
-    }
-    const juste = Math.abs(vals[0] - d) < 0.01 && Math.abs(vals[1] - a) < 0.01 && Math.abs(vals[2] - h) < 0.01;
-    const b = new THREE.Mesh(geoBoule, juste ? matVert : matRouge);
-    b.position.copy(T(vals[0], vals[1], vals[2])); groupeVerif.add(b);
-    etat.querySelector('.msg')?.remove();
-    const s = document.createElement('div'); s.className = 'msg ' + (juste ? 'ok' : 'ko');
-    s.textContent = juste ? 'Right!' : 'Not yet';
-    etat.prepend(s);
-  }
-});
-document.getElementById('effacer').addEventListener('click', () => {
-  groupeVerif.clear();
-  corpsTab.querySelectorAll('tr:not(.exemple) input').forEach(i => i.value = '');
-  corpsTab.querySelectorAll('.msg').forEach(m => m.remove());
-});
-window.__remplir = () => { // pour les essais : remplit toutes les bonnes réponses sauf une erreur sur G
-  for (const [nom, d, a, h] of POINTS) {
-    const ins = corpsTab.querySelectorAll(`tr[data-nom="${nom}"] input`);
-    [d, a, h].forEach((v, i) => ins[i].value = fmt(v));
-  }
-  corpsTab.querySelectorAll('tr[data-nom="G"] input')[1].value = '2.4';
-};
 </script>
 </body>
 </html>
