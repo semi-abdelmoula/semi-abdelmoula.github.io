@@ -7,6 +7,7 @@
      - le plan de situation (SVG #v-situation),
      - la planche des trois vues alignées (SVG #v-planche),
      - les lignes du tableau de l'exercice (tbody de #tableau),
+     - le tableau des réponses, dans le volet « Show the answers » (tbody de #tableau-reponses),
    et les GRAVE (les copie tels quels) dans 3d/coordinates/index.html.
    Ainsi la page contient les dessins eux-mêmes, lisibles sans JavaScript, à l'impression
    et par les archives du web.
@@ -217,4 +218,10 @@ for (const [nom, d, a, h, indice] of POINTS) {
   if (!exemple) lignes += `\n<tr class="ligne-indice" hidden><td colspan="5">${indice}</td></tr>`;
 }
 corpsTab.innerHTML = lignes + '\n';
+
+/* ============================== LE VOLET DES RÉPONSES ============================== */
+let rep = '';
+const lu = v => fmt(v).replace('-', '\u2212');      // vrai signe moins (−), pas le tiret
+for (const [nom, d, a, h] of POINTS) rep += `\n<tr><td class="pt">${nom}</td><td>${lu(d)}</td><td>${lu(a)}</td><td>${lu(h)}</td></tr>`;
+document.querySelector('#tableau-reponses tbody').innerHTML = rep + '\n';
 }

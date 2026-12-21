@@ -6,7 +6,7 @@ Mis en place le 21/12/2026, avec Claude.
 La page 3d/coordinates/index.html contient ses dessins (plan de situation, planche des
 trois vues) et le tableau de l'exercice TELS QUELS, écrits dans le fichier : ils restent
 lisibles sans JavaScript, à l'impression, et par les archives du web. Ce script les
-fabrique à partir de la recette (outils/maison-dessins.js) et des cotes
+fabrique (avec le tableau des réponses) à partir de la recette (outils/maison-dessins.js) et des cotes
 (3d/coordinates/maison-donnees.js), puis les recopie dans la page, entre les repères
 <!-- graver:... --> et <!-- /graver:... -->.
 
@@ -49,6 +49,7 @@ def main():
             'v-situation': pg.eval_on_selector('#v-situation', 'e => e.outerHTML'),
             'v-planche': pg.eval_on_selector('#v-planche', 'e => e.outerHTML'),
             'tableau': pg.eval_on_selector('#tableau tbody', 'e => e.outerHTML'),
+            'reponses': pg.eval_on_selector('#tableau-reponses tbody', 'e => e.outerHTML'),
         }
         nav.close()
     s.shutdown()

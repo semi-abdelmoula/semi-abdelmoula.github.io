@@ -107,6 +107,9 @@
   table.coords th{background:#efe5d3;font-weight:normal;line-height:1.3}
   table.coords th small{display:block;color:#6b6257}
   table.coords td.pt{font-weight:bold;font-size:1.1em}
+  details.reponses{max-width:560px;margin:18px auto 8px}
+  details.reponses summary{cursor:pointer;text-align:center;color:#3e5c76;font-style:italic;padding:6px}
+  details.reponses table{margin:10px auto}
   table.coords input{width:4.2em;font:inherit;text-align:center;padding:3px;border:1px solid #c9bba2;border-radius:6px;background:#fff}
   table.coords tr.exemple input{background:#f1ead9;color:#5a4a38}
   table.coords td.etat{min-width:7.5em;font-size:.9em}
@@ -286,6 +289,26 @@ html:not(.mz-js) #tableau .indice, html:not(.mz-js) #boutonsExo{display:none}
 </div>
 <p class="note note-3d">A green ball sits on the house: your point is right. A red ball shows where your point actually is.</p>
 <p class="note note-sans-3d" hidden>Each line of the table tells you &ldquo;Right!&rdquo; or &ldquo;Not yet.&rdquo;</p>
+<details class="reponses">
+  <summary>Show the answers</summary>
+  <table class="coords" id="tableau-reponses">
+    <thead><tr>
+      <th>Point</th>
+      <th style="color:#c0392b">left (−)<br>right (+)</th>
+      <th style="color:#2f63b8">back (−)<br>ahead (+)</th>
+      <th style="color:#2e8540">down (−)<br>up (+)</th>
+    </tr></thead>
+    <!-- graver:reponses --><tbody>
+<tr><td class="pt">A</td><td>−2</td><td>10</td><td>0</td></tr>
+<tr><td class="pt">B</td><td>6</td><td>16</td><td>0</td></tr>
+<tr><td class="pt">C</td><td>6</td><td>10</td><td>3</td></tr>
+<tr><td class="pt">D</td><td>2</td><td>10</td><td>5</td></tr>
+<tr><td class="pt">E</td><td>2</td><td>16</td><td>5</td></tr>
+<tr><td class="pt">F</td><td>1.5</td><td>10</td><td>2.1</td></tr>
+<tr><td class="pt">G</td><td>6</td><td>12.4</td><td>2</td></tr>
+</tbody><!-- /graver:reponses -->
+  </table>
+</details>
 
 <div class="texte"><b>Coming next: the same house in three.js.</b> This part is in progress.</div>
 <nav class="navigation-article">
