@@ -3,9 +3,9 @@
   ============================================================================
   3d/threejs-coordinates/index.html : article 1.2 de la série (site « Vanishing Point »)
   « Coordinates in three.js ». Adresse : https://semi-abdelmoula.github.io/3d/threejs-coordinates/
-  BROUILLON (21/12/2026, avec Claude) : non relié au sommaire, non indexé (noindex),
-  absent de sitemap.xml. Le volet « Version française » en bas de page est la
-  traduction de relecture pour Sémi : À RETIRER à la publication.
+  PUBLIÉ le 21/12/2026 (avec Claude) : relié au sommaire du chapitre (/3d/), à l'article 1.1,
+  indexé, présent dans sitemap.xml. La traduction française de relecture (retirée à la
+  publication) reste dans l'historique du dépôt (commit 56c8dbe).
 
   À QUOI ÇA SERT
     Le lecteur apprend à traduire les coordonnées de notre repère (R ; i, j, k),
@@ -25,7 +25,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="description" content="How to translate a point's coordinates into three.js coordinates, step by step, with three worked examples, an exercise and a small converter.">
 <title>Coordinates in three.js | Vanishing Point</title>
 <style>
   body{margin:0;background:#f6efe2;color:#2b2a33;font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.7}
@@ -33,9 +33,8 @@
   header h1{margin:0;font-size:clamp(1.8rem,5vw,3rem)}
   header a{color:#3e5c76}
   .ariane{margin:0 0 .6em;font-size:.85em}
-  .brouillon{background:#a23e48;color:#fff;text-align:center;font-size:.8em;padding:.4em}
   main{max-width:1000px;margin:0 auto;padding:2rem 1.2rem}
-  main p, main h2, main h3, main ul, .encadre, .vf{max-width:760px;margin-left:auto;margin-right:auto}
+  main p, main h2, main h3, main ul, .encadre{max-width:760px;margin-left:auto;margin-right:auto}
   main h2{margin-top:2.2rem;font-size:1.5em}
   main h3{margin-top:1.6rem;font-size:1.15em}
   .bande{height:10px;background:linear-gradient(90deg,#c8553d 0 20%,#e3a857 20% 40%,#8a9a5b 40% 60%,#3e5c76 60% 80%,#a23e48 80% 100%)}
@@ -62,14 +61,11 @@
   .convertisseur output{display:block;margin-top:.6em;font-size:1.1em;font-weight:bold}
   .navigation-article{max-width:760px;margin:2.5rem auto 1rem;padding-top:1rem;border-top:1px solid #d8ccb4;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6em}
   .navigation-article a{color:#3e5c76}
-  .vf{margin-top:3rem;border-top:3px double #b9a98f;padding-top:1rem}
-  .vf summary{cursor:pointer;font-weight:bold;color:#a23e48}
   @media (max-width:600px){ body{font-size:18px} }
 </style>
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-<div class="brouillon">Draft, not published yet</div>
 <header>
   <p class="ariane"><a href="../../">Vanishing Point</a> &rsaquo; <a href="../">Chapter 1 &middot; From Coordinates to Camera Moves</a></p>
   <h1>Coordinates in three.js</h1>
@@ -272,32 +268,6 @@
   <a href="../">Chapter 1 contents</a>
 </nav>
 
-<details class="vf" lang="fr">
-<summary>Version française (relecture, à retirer avant publication)</summary>
-<h2>Les coordonnées dans three.js</h2>
-<p>Dans l'article précédent, vous avez trouvé les coordonnées des coins d'une maison, en partant du point R au sol. À partir de maintenant, nous donnons à ces trois nombres leurs noms habituels : <i>x</i> pour la droite, <i>y</i> pour l'avant, <i>z</i> pour le haut. Le coin A = (&minus;2, 10, 0) signifie donc <i>x</i> = &minus;2, <i>y</i> = 10 et <i>z</i> = 0.</p>
-<p>three.js, la bibliothèque qui dessine nos scènes en 3D, utilise elle aussi trois nombres par point. Mais elle ne suit pas les mêmes flèches. Avant de lui confier un point, il faut traduire. Cet article montre comment, sur des exemples, et vous verrez que c'est vite fait.</p>
-<h3>Les coordonnées sont des pas</h3>
-<p>Notre repère a trois flèches qui partent de R, chacune longue d'un mètre : <b>i</b>, un pas vers la droite ; <b>j</b>, un pas vers l'avant ; <b>k</b>, un pas vers le haut. Les coordonnées d'un point disent combien de pas faire le long de chaque flèche, dans cet ordre. Un nombre positif : on marche dans le sens de la flèche. Un nombre négatif : on marche dans l'autre sens.</p>
-<h3>Les flèches de three.js</h3>
-<p>three.js vient du monde des écrans. Pensez à votre écran : le premier axe va vers la droite, le deuxième vers le haut, et le troisième sort de l'écran, vers votre visage. Les flèches de three.js, que nous noterons <b>I</b>, <b>J</b> et <b>K</b>, sont donc : <b>I</b>, un pas vers la droite, comme <b>i</b> ; <b>J</b>, un pas vers le haut, comme <b>k</b> ; <b>K</b>, un pas vers l'arrière, vers vous, c'est-à-dire le contraire de <b>j</b>.</p>
-<p>Même origine R, même mètre. Seules les flèches changent, et leur ordre. Dans three.js, les coordonnées d'un point, que nous noterons <i>X</i>, <i>Y</i> et <i>Z</i>, comptent les pas le long de <b>I</b>, <b>J</b> et <b>K</b>.</p>
-<h3>Trois exemples, pas à pas</h3>
-<p><b>Exemple 1 : P = (3, 4, 2).</b> Dans notre repère, je pars de R. <i>x</i> = 3 : je marche 3 mètres parallèlement à <b>i</b>, dans son sens, puisque 3 est positif. De là, <i>y</i> = 4 : je marche 4 mètres parallèlement à <b>j</b>, donc droit devant. Puis <i>z</i> = 2 : je monte de 2 mètres, parallèlement à <b>k</b>. Je suis arrivé en P.</p>
-<p>Maintenant, le même trajet avec les flèches de three.js, dans leur ordre. D'abord <b>I</b> : 3 mètres vers la droite, rien de nouveau. Puis <b>J</b>, qui pointe vers le haut : je dois monter de 2 mètres, donc 2 pas le long de <b>J</b>. Enfin <b>K</b>, qui pointe vers l'arrière. Mais P est à 4 mètres <em>devant</em> R : je dois marcher contre <b>K</b>, ce qui donne un nombre négatif, &minus;4. Dans three.js, <b>P = (3, 2, &minus;4)</b>.</p>
-<p><b>Exemple 2 : Q = (&minus;1, 5, 0).</b> <i>x</i> = &minus;1 : un mètre vers la gauche, contre <b>i</b>. <i>y</i> = 5 : cinq mètres devant. <i>z</i> = 0 : on ne monte pas, Q est au sol. Avec les flèches de three.js : un pas contre <b>I</b>, donc <i>X</i> = &minus;1, comme avant. On ne monte pas, donc <i>Y</i> = 0. Cinq mètres devant, c'est marcher contre <b>K</b> : <i>Z</i> = &minus;5. Dans three.js, <b>Q = (&minus;1, 0, &minus;5)</b>.</p>
-<p><b>Exemple 3 : S = (2, &minus;3, 1,5).</b> Cette fois, le point est derrière R : <i>y</i> = &minus;3, donc trois mètres vers l'arrière, contre <b>j</b>. Puis 2 mètres à droite et 1,5 mètre vers le haut. Dans three.js, aller vers l'arrière, c'est exactement le sens de <b>K</b> : le nombre est donc positif, <i>Z</i> = 3. Avec <i>X</i> = 2 et <i>Y</i> = 1,5 : <b>S = (2 ; 1,5 ; 3)</b>. C'est le seul cas où <i>Z</i> est positif : les points situés derrière le point de départ. Dans les scènes three.js, c'est souvent là que se tient la caméra, tournée vers l'origine.</p>
-<h3>La règle</h3>
-<p><i>X</i> = <i>x</i> : la droite reste la droite. <i>Y</i> = <i>z</i> : la hauteur passe en deuxième position. <i>Z</i> = &minus;<i>y</i> : l'avant devient négatif, l'arrière positif. Le point (<i>x</i>, <i>y</i>, <i>z</i>) devient donc, dans three.js, <b>(<i>x</i>, <i>z</i>, &minus;<i>y</i>)</b>.</p>
-<p class="matheux"><i>Pour les lecteurs matheux.</i> <b>RM</b> = <i>x</i> <b>i</b> + <i>y</i> <b>j</b> + <i>z</i> <b>k</b>. Comme <b>i</b> = <b>I</b>, <b>j</b> = &minus;<b>K</b> et <b>k</b> = <b>J</b>, on obtient <b>RM</b> = <i>x</i> <b>I</b> + <i>z</i> <b>J</b> + (&minus;<i>y</i>) <b>K</b>, donc <i>X</i> = <i>x</i>, <i>Y</i> = <i>z</i>, <i>Z</i> = &minus;<i>y</i>. Les deux repères sont orthonormés directs. On passe de l'un à l'autre par un quart de tour autour de la flèche qui pointe vers la droite. Nous écrirons ce quart de tour sous forme de matrice plus loin dans la série.</p>
-<h3>À vous</h3>
-<p>Voici les coins de la maison de l'article précédent, dans notre repère. Traduisez-les en coordonnées three.js, sur papier. (Tableau et volet des réponses : voir la version anglaise ci-dessus.)</p>
-<h3>Un convertisseur pour vos propres points</h3>
-<p>Une fois l'exercice fait à la main, ce petit convertisseur vous fera gagner du temps sur vos propres maquettes. Tapez un point dans notre repère, il vous donne ses coordonnées three.js.</p>
-<h3>Où ça se lit dans le code</h3>
-<p>Sur la page de la maison, une seule ligne de code fait cette traduction pour tous les points. Pas besoin de savoir programmer pour la lire : on y fait entrer <i>x</i>, <i>y</i> et <i>z</i>, et il en sort <i>x</i>, puis <i>z</i>, puis moins <i>y</i>. Si une IA vous écrit une scène three.js, c'est ce genre de ligne qu'il faut chercher. Sans le signe moins, la maison se retrouverait derrière R au lieu d'être devant.</p>
-<p>Un avertissement : dans le code de three.js, <code>.x</code>, <code>.y</code> et <code>.z</code> désignent toujours les coordonnées de three.js, nos <i>X</i>, <i>Y</i> et <i>Z</i>. Le <code>.y</code> que vous verrez dans le code, c'est donc la hauteur, pas la distance vers l'avant.</p>
-</details>
 </main>
 <div class="bande"></div>
 <footer>
